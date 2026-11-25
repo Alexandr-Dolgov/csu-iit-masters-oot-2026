@@ -30,6 +30,8 @@ public final class Order implements Iterable<OrderItem> {
     private final Promo promo;
     private final boolean insured;
     private OrderStatus status = OrderStatus.NEW;
+    /** Статус до {@link #hold()}. Нужен, чтобы из {@code ON_HOLD} вернуться назад и понять, оплачен ли заказ. */
+    private OrderStatus suspendedFrom;
 
     private Order(OrderId id, Builder builder) {
         this.id = Objects.requireNonNull(id);
@@ -118,6 +120,29 @@ public final class Order implements Iterable<OrderItem> {
 
     public void cancel() {
         status = status.cancel();
+        suspendedFrom = null;
+    }
+
+    /** NEW или PAID → ON_HOLD. Предыдущий статус запоминается только после разрешённого перехода. */
+    public void hold() {
+        OrderStatus from = status;
+        status = status.hold();
+        suspendedFrom = from;
+    }
+
+    /** ON_HOLD → статус, из которого заказ приостановили. */
+    public void resume() {
+        status = status.resume(suspendedFrom);
+        suspendedFrom = null;
+    }
+
+    /**
+     * Заказ оплачен. На паузе это решает статус до паузы:
+     * константа {@code ON_HOLD} сама не знает, пришли из NEW или из PAID.
+     */
+    public boolean paid() {
+        OrderStatus effective = status == OrderStatus.ON_HOLD ? suspendedFrom : status;
+        return effective.paid();
     }
 
     public OrderId id() {

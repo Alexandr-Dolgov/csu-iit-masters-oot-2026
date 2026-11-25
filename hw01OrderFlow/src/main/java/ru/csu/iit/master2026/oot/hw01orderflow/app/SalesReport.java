@@ -37,7 +37,7 @@ public abstract class SalesReport {
             if (order.delivery().express()) {
                 express++;
             }
-            if (order.status().paid()) {
+            if (order.paid()) {
                 revenue = revenue.plus(order.total());
             }
             row(out, order);
