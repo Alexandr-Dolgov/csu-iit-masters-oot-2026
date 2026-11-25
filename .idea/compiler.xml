@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="class02OrderFlow" />
+        <module name="class01OrderFlow" />
+        <module name="hw01bank" />
+        <module name="class01base" />
+        <module name="class02base" />
+        <module name="hw01OrderFlow" />
+      </profile>
+    </annotationProcessing>
+  </component>
+</project>

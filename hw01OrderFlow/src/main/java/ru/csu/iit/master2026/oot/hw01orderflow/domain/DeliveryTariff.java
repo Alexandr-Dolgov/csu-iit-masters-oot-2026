@@ -11,4 +11,17 @@ public interface DeliveryTariff {
     Money cost(Money goods);
 
     int days();
+
+    // --- ДОБАВЛЯЕМ ДЛЯ ЗАДАЧИ 1 ---
+
+    /**
+     * Текст обещания для уведомления.
+     * Возвращает пустую строку, если обещания нет.
+     */
+    String getPromiseText();
+
+    /**
+     * Является ли тариф экспрессом (для отчетов).
+     */
+    boolean isExpress();
 }

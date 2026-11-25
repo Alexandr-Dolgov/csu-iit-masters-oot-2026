@@ -1,25 +1,35 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/** Журнал операций: выполняет команды и отменяет последнюю выполненную. */
-public final class Ledger {
+import java.util.ArrayList;
+import java.util.List;
 
-    /** Выполняет команду и запоминает её. Если команда бросила исключение — она не запоминается. */
+public class Ledger {
+
+    private final List<Command> history = new ArrayList<>();
+
     public void run(Command command) {
-        throw new UnsupportedOperationException("TODO");
+        // 1. Выполняем команду. Если она кинет ошибку, мы не дойдем до add()
+        command.execute();
+        // 2. Если выполнилась успешно - запоминаем
+        history.add(command);
     }
 
-    /**
-     * Отменяет последнюю выполненную команду и забывает её.
-     * Если отмена бросила исключение — команда остаётся в журнале.
-     *
-     * @throws IllegalStateException если отменять нечего
-     */
     public void undoLast() {
-        throw new UnsupportedOperationException("TODO");
+        if (history.isEmpty()) {
+            throw new IllegalStateException("Нет операций для отмены");
+        }
+
+        // Берем последнюю команду, но пока НЕ удаляем из списка
+        Command last = history.get(history.size() - 1);
+
+        // Пытаемся отменить. Если кинет ошибку - команда останется в списке (как и требуется)
+        last.undo();
+
+        // Если отмена прошла успешно - удаляем из истории
+        history.remove(history.size() - 1);
     }
 
-    /** Сколько команд можно отменить. */
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return history.size();
     }
 }

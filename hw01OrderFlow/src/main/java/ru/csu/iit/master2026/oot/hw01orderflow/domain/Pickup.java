@@ -12,4 +12,13 @@ public record Pickup() implements DeliveryTariff {
     public int days() {
         return 0;
     }
+    @Override
+    public String getPromiseText() {
+        return "";
+    }
+
+    @Override
+    public boolean isExpress() {
+        return false;
+    }
 }

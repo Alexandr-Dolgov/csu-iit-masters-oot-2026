@@ -1,10 +1,5 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.domain;
 
-/**
- * Статус заказа. Паттерн «Состояние»: каждый статус сам знает, куда из него можно перейти.
- *
- * <p>Переходы: NEW → PAID → SHIPPED; NEW и PAID → CANCELLED. Остальное — исключение.
- */
 public enum OrderStatus {
 
     NEW {
@@ -41,11 +36,25 @@ public enum OrderStatus {
         public boolean paid() {
             return true;
         }
+
+        // ДОБАВЛЯЕМ: Из отправленного заказа можно сделать доставленный
+        @Override
+        OrderStatus deliver() {
+            return DELIVERED;
+        }
+    },
+
+    // ДОБАВЛЯЕМ: Новый статус
+    DELIVERED {
+        @Override
+        public boolean paid() {
+            return true; // Заказ доставлен, значит деньги точно получены
+        }
     },
 
     CANCELLED;
 
-    /** Переходы по умолчанию запрещены: статус разрешает только свои. */
+    // Базовые методы (запрещают всё, кроме переопределенного)
     OrderStatus pay() {
         throw forbidden("оплатить");
     }
@@ -58,7 +67,11 @@ public enum OrderStatus {
         throw forbidden("отменить");
     }
 
-    /** Деньги за заказ получены. */
+    // ДОБАВЛЯЕМ базовый метод для доставки
+    OrderStatus deliver() {
+        throw forbidden("доставить");
+    }
+
     public boolean paid() {
         return false;
     }

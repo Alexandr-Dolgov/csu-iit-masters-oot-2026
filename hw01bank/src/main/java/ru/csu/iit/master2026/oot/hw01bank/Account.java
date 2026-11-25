@@ -1,45 +1,52 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/**
- * Счёт клиента — сущность: равенство по номеру, баланс меняется.
- *
- * <p>Два вида счетов:
- * <ul>
- *   <li>дебетовый — баланс никогда не меньше нуля;</li>
- *   <li>кредитный с лимитом — баланс никогда не меньше {@code -limit}.</li>
- * </ul>
- *
- * <p>Как устроить два вида внутри — решать вам; снаружи доступны только фабрики ниже.
- * Добавлять поля, классы и интерфейсы можно, менять публичные сигнатуры — нельзя.
- */
+import java.util.Objects;
+
 public final class Account {
+
+    private final AccountId id;
+    private final Amount limit; // 0 для дебетового, положительный для кредитного
+    private long balance;       // может быть отрицательным
+
+    // Делаем конструктор приватным, чтобы снаружи могли создавать только через фабрики
+    private Account(AccountId id, Amount limit) {
+        this.id = Objects.requireNonNull(id);
+        this.limit = Objects.requireNonNull(limit);
+        this.balance = 0;
+    }
 
     /** Дебетовый счёт с нулевым балансом. */
     public static Account debit(AccountId id) {
-        throw new UnsupportedOperationException("TODO");
+        return new Account(id, Amount.ZERO);
     }
 
     /** Кредитный счёт с нулевым балансом и лимитом {@code limit}. */
     public static Account credit(AccountId id, Amount limit) {
-        throw new UnsupportedOperationException("TODO");
+        return new Account(id, limit);
     }
 
     public AccountId id() {
-        throw new UnsupportedOperationException("TODO");
+        return id;
     }
 
     /** Баланс в копейках; отрицательный — только у кредитного счёта. */
     public long balance() {
-        throw new UnsupportedOperationException("TODO");
+        return balance;
     }
 
     /** Сколько можно снять прямо сейчас, не нарушив инвариант счёта. */
     public Amount available() {
-        throw new UnsupportedOperationException("TODO");
+        // Доступно = текущий баланс + лимит.
+        // Если баланс -500, а лимит 1000, доступно 500.
+        // Если баланс 100, а лимит 0, доступно 100.
+        long availableKopecks = balance + limit.kopecks();
+        // Если вдруг получилось отрицательное (хотя по логике не должно), возвращаем 0
+        return new Amount(Math.max(0, availableKopecks));
     }
 
     public void deposit(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        // Пополнить можно на любую сумму (она уже проверена в Amount)
+        this.balance += amount.kopecks();
     }
 
     /**
@@ -47,6 +54,29 @@ public final class Account {
      *                               баланс при этом не меняется
      */
     public void withdraw(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        if (amount.kopecks() > available().kopecks()) {
+            throw new IllegalStateException("Недостаточно средств для снятия " + amount);
+        }
+        // Вычитаем
+        this.balance -= amount.kopecks();
+    }
+
+    // Сущность: равенство по номеру (AccountId)
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Account account = (Account) o;
+        return id.equals(account.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Account[" + id + ", balance=" + balance + "]";
     }
 }
