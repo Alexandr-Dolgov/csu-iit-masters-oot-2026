@@ -170,4 +170,73 @@ class OrderTest {
 
         assertThat(a).isEqualTo(b);
     }
+
+    @Test
+    void resume_восстанавливает_предыдущий_статус() {
+        var order = Order.builder().customer(customer).items(items).delivery(new Pickup()).build(id);
+
+        order.hold();
+        assertThat(order.status()).isEqualTo(OrderStatus.ON_HOLD);
+        order.resume();
+        assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+
+        order.pay();
+        order.hold();
+        assertThat(order.status()).isEqualTo(OrderStatus.ON_HOLD);
+        order.resume();
+        assertThat(order.status()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    void повторный_resume_запрещен_и_сохраняет_статус() {
+        var order = Order.builder().customer(customer).items(items).delivery(new Pickup()).build(id);
+        order.pay();
+        order.hold();
+        order.resume();
+
+        assertThatThrownBy(order::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    void повторный_hold_запрещен_и_сохраняет_статус() {
+        var order = Order.builder().customer(customer).items(items).delivery(new Pickup()).build(id);
+        order.pay();
+        order.hold();
+
+        assertThatThrownBy(order::hold).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.ON_HOLD);
+
+        order.resume();
+        assertThat(order.status()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    void отменённый_на_удержании_заказ_нельзя_возобновить() {
+        var order = Order.builder().customer(customer).items(items).delivery(new Pickup()).build(id);
+        order.hold();
+        order.cancel();
+
+        assertThatThrownBy(order::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
+    void удержание_запрещает_оплату_нового_и_отправку_оплаченного_заказа() {
+        var order = Order.builder()
+                .customer(customer)
+                .items(items)
+                .delivery(new Pickup())
+                .build(id);
+
+        order.hold();
+        assertThatThrownBy(order::pay).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.ON_HOLD);
+
+        order.resume();
+        order.pay();
+        order.hold();
+        assertThatThrownBy(order::ship).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.ON_HOLD);
+    }
 }

@@ -77,5 +77,9 @@ public class Main {
         System.out.println(report.render());
         System.out.println();
         System.out.print(csv.render());
+
+        SalesReport paidOnly = new PaidOnlySalesReport(orders);
+        System.out.println("Только оплаченные");
+        System.out.println(paidOnly.render());
     }
 }

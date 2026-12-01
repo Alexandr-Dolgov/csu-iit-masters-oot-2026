@@ -30,6 +30,7 @@ public final class Order implements Iterable<OrderItem> {
     private final Promo promo;
     private final boolean insured;
     private OrderStatus status = OrderStatus.NEW;
+    private OrderStatus statusBeforeHold;
 
     private Order(OrderId id, Builder builder) {
         this.id = Objects.requireNonNull(id);
@@ -118,6 +119,24 @@ public final class Order implements Iterable<OrderItem> {
 
     public void cancel() {
         status = status.cancel();
+    }
+
+    public void hold() {
+        OrderStatus next = status.hold();
+        statusBeforeHold = status;
+        status = next;
+    }
+
+    public void resume() {
+        status = status.resume(statusBeforeHold);
+        statusBeforeHold = null;
+    }
+
+    public boolean paid() {
+        if (status == OrderStatus.ON_HOLD) {
+            return statusBeforeHold.paid();
+        }
+        return status.paid();
     }
 
     public OrderId id() {

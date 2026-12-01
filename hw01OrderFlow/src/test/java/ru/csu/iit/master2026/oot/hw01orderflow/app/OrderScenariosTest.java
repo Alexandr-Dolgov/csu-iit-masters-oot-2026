@@ -59,4 +59,28 @@ class OrderScenariosTest {
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
     }
+
+    @Test
+    void возврат_при_отмене_заказов_на_удержании() {
+        Order paid = placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
+        payOrder.pay(paid.id(), rubles(64990));
+        paid.hold();
+
+        Order unpaid = placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
+        unpaid.hold();
+
+        cancelOrder.cancel(paid.id());
+        cancelOrder.cancel(unpaid.id());
+
+        assertThat(paid.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(unpaid.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(notifier.events).containsExactly(
+                "placed ORD-1",
+                "paid ORD-1",
+                "placed ORD-2",
+                "cancelled ORD-1 refund 64990.00 руб.",
+                "cancelled ORD-2 refund 0.00 руб.");
+    }
 }
