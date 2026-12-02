@@ -30,4 +30,8 @@ class RecordingNotifier implements Notifier {
     public void orderCancelled(Order order, Money refund) {
         events.add("cancelled " + order.id() + " refund " + refund);
     }
+    @Override
+    public void orderDelivered(Order order) {
+        events.add("delivered " + order.id());
+    }
 }
