@@ -1,5 +1,7 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
+import java.util.Objects;
+
 /**
  * Счёт клиента — сущность: равенство по номеру, баланс меняется.
  *
@@ -14,32 +16,41 @@ package ru.csu.iit.master2026.oot.hw01bank;
  */
 public final class Account {
 
-    /** Дебетовый счёт с нулевым балансом. */
-    public static Account debit(AccountId id) {
-        throw new UnsupportedOperationException("TODO");
+    private final AccountId id;
+    private final Amount limit;
+    private long balance;
+
+    private Account(AccountId id, Amount limit) {
+        this.id = Objects.requireNonNull(id);
+        this.limit = Objects.requireNonNull(limit);
     }
 
-    /** Кредитный счёт с нулевым балансом и лимитом {@code limit}. */
+    public static Account debit(AccountId id) {
+        return new Account(id, Amount.ZERO);
+    }
+
     public static Account credit(AccountId id, Amount limit) {
-        throw new UnsupportedOperationException("TODO");
+        return new Account(id, limit);
     }
 
     public AccountId id() {
-        throw new UnsupportedOperationException("TODO");
+        return id;
     }
 
-    /** Баланс в копейках; отрицательный — только у кредитного счёта. */
     public long balance() {
-        throw new UnsupportedOperationException("TODO");
+        return balance;
     }
 
-    /** Сколько можно снять прямо сейчас, не нарушив инвариант счёта. */
     public Amount available() {
-        throw new UnsupportedOperationException("TODO");
+        if (balance > Long.MAX_VALUE - limit.kopecks()) {
+            return new Amount(Long.MAX_VALUE);
+        }
+
+        return new Amount(balance + limit.kopecks());
     }
 
     public void deposit(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        balance = balanceAfterDeposit(amount);
     }
 
     /**
@@ -47,6 +58,43 @@ public final class Account {
      *                               баланс при этом не меняется
      */
     public void withdraw(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        balance = balanceAfterWithdrawal(amount);
+    }
+
+    void transferTo(Account recipient, Amount amount) {
+        if (equals(recipient)) {
+            throw new IllegalArgumentException("Перевод на тот же счёт запрещён");
+        }
+
+        long senderBalance = balanceAfterWithdrawal(amount);
+        long recipientBalance = recipient.balanceAfterDeposit(amount);
+
+        balance = senderBalance;
+        recipient.balance = recipientBalance;
+    }
+
+    private long balanceAfterDeposit(Amount amount) {
+        try {
+            return Math.addExact(balance, amount.kopecks());
+        } catch (ArithmeticException e) {
+            throw new IllegalStateException("Переполнение баланса");
+        }
+    }
+
+    private long balanceAfterWithdrawal(Amount amount) {
+        if (!available().isAtLeast(amount)) {
+            throw new IllegalStateException("Недостаточно средств");
+        }
+        return balance - amount.kopecks();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Account account && id.equals(account.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }
