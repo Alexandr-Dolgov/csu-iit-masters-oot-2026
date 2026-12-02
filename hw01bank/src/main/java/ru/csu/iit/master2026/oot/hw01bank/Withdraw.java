@@ -1,19 +1,24 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/** Снятие со счёта. Отмена возвращает деньги на счёт. */
+import java.util.Objects;
+
 public final class Withdraw implements Command {
 
+    private final Account account;
+    private final Amount amount;
+
     public Withdraw(Account account, Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        this.account = Objects.requireNonNull(account);
+        this.amount = Objects.requireNonNull(amount);
     }
 
     @Override
     public void execute() {
-        throw new UnsupportedOperationException("TODO");
+        account.withdraw(amount);
     }
 
     @Override
     public void undo() {
-        throw new UnsupportedOperationException("TODO");
+        account.deposit(amount);
     }
 }
