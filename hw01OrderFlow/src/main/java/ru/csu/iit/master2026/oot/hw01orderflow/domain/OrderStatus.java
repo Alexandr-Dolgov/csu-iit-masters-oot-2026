@@ -34,6 +34,28 @@ public enum OrderStatus {
         public boolean paid() {
             return true;
         }
+
+        @Override
+        OrderStatus assemble() {
+            return ASSEMBLING;
+        }
+    },
+
+    ASSEMBLING {
+        @Override
+        OrderStatus ship() {
+            return SHIPPED;
+        }
+
+        @Override
+        OrderStatus cancel() {
+            return CANCELLED;
+        }
+
+        @Override
+        public boolean paid() {
+            return true;
+        }
     },
 
     SHIPPED {
@@ -56,6 +78,10 @@ public enum OrderStatus {
 
     OrderStatus cancel() {
         throw forbidden("отменить");
+    }
+
+    OrderStatus assemble() {
+        throw forbidden("собрать");
     }
 
     /** Деньги за заказ получены. */
