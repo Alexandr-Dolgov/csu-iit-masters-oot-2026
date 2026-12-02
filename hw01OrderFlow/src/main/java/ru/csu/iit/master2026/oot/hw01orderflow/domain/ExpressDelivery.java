@@ -2,7 +2,6 @@ package ru.csu.iit.master2026.oot.hw01orderflow.domain;
 
 /** Экспресс: 500 руб., на следующий день. */
 public record ExpressDelivery() implements DeliveryTariff {
-
     private static final Money PRICE = Money.rubles(500);
 
     @Override
@@ -13,5 +12,15 @@ public record ExpressDelivery() implements DeliveryTariff {
     @Override
     public int days() {
         return 1;
+    }
+
+    @Override
+    public String notificationPromise() {
+        return "Экспресс-доставка: привезём завтра.";
+    }
+
+    @Override
+    public boolean isExpress() {
+        return true;
     }
 }

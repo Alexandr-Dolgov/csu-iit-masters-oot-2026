@@ -1,6 +1,5 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderId;
@@ -35,7 +34,7 @@ public abstract class SalesReport {
         int express = 0;
         Money revenue = Money.ZERO;
         for (Order order : all) {
-            if (order.delivery() instanceof ExpressDelivery) {
+            if (order.delivery().isExpress()) {
                 express++;
             }
             if (order.status().paid()) {
@@ -46,6 +45,7 @@ public abstract class SalesReport {
         Optional<OrderId> largest = all.stream()
                 .max(Comparator.comparing(Order::total))
                 .map(Order::id);
+        statusSummary(out, all);
         footer(out, new Totals(all.size(), express, revenue, largest));
         return out.toString();
     }
@@ -57,4 +57,7 @@ public abstract class SalesReport {
     protected abstract void row(StringBuilder out, Order order);
 
     protected abstract void footer(StringBuilder out, Totals totals);
+
+    protected void statusSummary(StringBuilder out, List<Order> all) {
+    }
 }
