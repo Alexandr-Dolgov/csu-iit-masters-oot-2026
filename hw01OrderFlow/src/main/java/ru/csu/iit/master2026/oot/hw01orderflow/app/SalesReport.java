@@ -45,6 +45,7 @@ public abstract class SalesReport {
         Optional<OrderId> largest = all.stream()
                 .max(Comparator.comparing(Order::total))
                 .map(Order::id);
+        statusSummary(out, all);
         footer(out, new Totals(all.size(), express, revenue, largest));
         return out.toString();
     }
@@ -56,4 +57,7 @@ public abstract class SalesReport {
     protected abstract void row(StringBuilder out, Order order);
 
     protected abstract void footer(StringBuilder out, Totals totals);
+
+    protected void statusSummary(StringBuilder out, List<Order> all) {
+    }
 }
