@@ -1,17 +1,22 @@
+
 package ru.csu.iit.master2026.oot.hw01bank;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Примеры, с которых можно начать. Уберите {@code @Disabled}, когда появится реализация, и допишите свои тесты. */
-@Disabled("Снимите, когда реализуете Amount, Account, команды и Ledger")
 class BankExampleTest {
 
-    private final Account anna = Account.debit(new AccountId("40817-001"));
-    private final Account boris = Account.credit(new AccountId("40817-002"), Amount.rubles(1000));
+    private final Account anna =
+            Account.debit(new AccountId("40817-001"));
+
+    private final Account boris =
+            Account.credit(
+                    new AccountId("40817-002"),
+                    Amount.rubles(1000)
+            );
+
     private final Ledger ledger = new Ledger();
 
     @Test
@@ -32,6 +37,7 @@ class BankExampleTest {
     void дебетовый_счёт_не_уходит_в_минус() {
         assertThatThrownBy(() -> anna.withdraw(Amount.rubles(1)))
                 .isInstanceOf(IllegalStateException.class);
+
         assertThat(anna.balance()).isZero();
     }
 
