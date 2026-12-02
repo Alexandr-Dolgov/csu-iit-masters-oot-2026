@@ -1,5 +1,5 @@
 package ru.csu.iit.master2026.oot.hw01bank;
-
+import java.util.Objects;
 /**
  * Счёт клиента — сущность: равенство по номеру, баланс меняется.
  *
@@ -14,32 +14,42 @@ package ru.csu.iit.master2026.oot.hw01bank;
  */
 public final class Account {
 
+    private final AccountId id;
+    private long balance;
+    private final long limit;
+
+    private Account(AccountId id, long limit) {
+        this.id = Objects.requireNonNull(id);
+        this.limit = limit;
+        this.balance = 0;
+    }
+
     /** Дебетовый счёт с нулевым балансом. */
     public static Account debit(AccountId id) {
-        throw new UnsupportedOperationException("TODO");
+        return new Account(id, 0);
     }
 
     /** Кредитный счёт с нулевым балансом и лимитом {@code limit}. */
     public static Account credit(AccountId id, Amount limit) {
-        throw new UnsupportedOperationException("TODO");
+        return new Account(id, limit.kopecks());
     }
 
     public AccountId id() {
-        throw new UnsupportedOperationException("TODO");
+        return id;
     }
 
     /** Баланс в копейках; отрицательный — только у кредитного счёта. */
     public long balance() {
-        throw new UnsupportedOperationException("TODO");
+        return balance;
     }
 
     /** Сколько можно снять прямо сейчас, не нарушив инвариант счёта. */
     public Amount available() {
-        throw new UnsupportedOperationException("TODO");
+        return new Amount(balance + limit);
     }
 
     public void deposit(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        this.balance += amount.kopecks();
     }
 
     /**
@@ -47,6 +57,21 @@ public final class Account {
      *                               баланс при этом не меняется
      */
     public void withdraw(Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        if (!available().isAtLeast(amount)) {
+            throw new IllegalStateException("Недостаточно средств на счете " + id);
+        }
+        this.balance -= amount.kopecks();
+    }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Account account = (Account) o;
+        return id.equals(account.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }
