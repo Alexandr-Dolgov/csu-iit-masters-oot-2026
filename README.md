@@ -129,12 +129,3 @@ cd slides
 npm install
 npm run dev:class01
 ```
-
---- 
-
-TODO
-
-В hw01/README.md нужно будет заменить крючок на операции-зацепки (hook operations).
-Мой бумажный GoF страница 376 самый нижний абзац
-
-claude --resume a4c5929b-ef3c-4235-9660-8d5b46b38831

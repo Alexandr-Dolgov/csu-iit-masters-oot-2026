@@ -1,22 +1,17 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.infra;
 
 import ru.csu.iit.master2026.oot.hw01orderflow.app.Notifier;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 
-/** Правила поддержки из legacy: тексты сообщений; крупные заказы — по SMS, остальные — письмом. */
 public final class ConsoleNotifier implements Notifier {
 
     private static final Money SMS_FROM = Money.rubles(10_000);
 
     @Override
     public void orderPlaced(Order order) {
-        String text = order.customer().name() + ", заказ " + order.id()
-                + " принят. Сумма: " + order.total();
-        if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
-        }
+        String text = order.customer().name() + ", заказ " + order.id() + " принят. Сумма: " + order.total() + " ";
+        text += order.delivery().deliveryPromise().orElse("");
         smsOrEmail(order, text);
     }
 
@@ -43,7 +38,7 @@ public final class ConsoleNotifier implements Notifier {
         if (order.total().compareTo(SMS_FROM) > 0) {
             System.out.println("[SMS " + order.customer().phone() + "] " + text);
         } else {
-            email(order, text);
+            email(order, text.trim());
         }
     }
 
