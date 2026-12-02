@@ -1,14 +1,16 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.domain;
 
-/**
- * Тариф доставки: сколько стоит и сколько дней везти.
- *
- * <p>Паттерн «Стратегия»: {@link Order} — контекст, тариф — сменяемый алгоритм.
- * Новый тариф — новый класс; код, который считает доставку, при этом не меняется.
- */
 public interface DeliveryTariff {
-
     Money cost(Money goods);
-
     int days();
+
+    /** Возвращает текст обещания доставки для уведомления (или пустую строку, если обещания нет). */
+    default String notificationPromise() {
+        return "";
+    }
+
+    /** Является ли этот тариф экспресс-доставкой (используется в отчётах). */
+    default boolean isExpress() {
+        return false;
+    }
 }
