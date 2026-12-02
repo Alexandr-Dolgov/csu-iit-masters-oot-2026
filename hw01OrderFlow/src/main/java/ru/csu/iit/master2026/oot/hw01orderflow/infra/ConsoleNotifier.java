@@ -1,7 +1,6 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.infra;
 
 import ru.csu.iit.master2026.oot.hw01orderflow.app.Notifier;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 
@@ -14,9 +13,10 @@ public final class ConsoleNotifier implements Notifier {
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
-        if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
+        if (order.delivery().express()) {
+            text += " Экспресс-доставка: ";
         }
+        text += deliveryDaysText(order.delivery().days());
         smsOrEmail(order, text);
     }
 
@@ -49,5 +49,13 @@ public final class ConsoleNotifier implements Notifier {
 
     private void email(Order order, String text) {
         System.out.println("[EMAIL " + order.customer().email() + "] " + text);
+    }
+
+    private String deliveryDaysText(int days) {
+        return switch (days) {
+            case 0 -> "привезём сегодня.";
+            case 1 -> "привезём завтра.";
+            default -> "привезём через " + days + " дн.";
+        };
     }
 }

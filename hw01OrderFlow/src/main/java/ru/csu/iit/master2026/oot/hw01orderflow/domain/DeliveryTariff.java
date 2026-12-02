@@ -11,4 +11,6 @@ public interface DeliveryTariff {
     Money cost(Money goods);
 
     int days();
+
+    boolean express();
 }
