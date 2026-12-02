@@ -18,4 +18,9 @@ public record SameDayDelivery() implements DeliveryTariff {
     public boolean isExpress() {
         return true;
     }
+
+    @Override
+    public String deliveryMessage() {
+        return "Экспресс-доставка: привезём сегодня.";
+    }
 }

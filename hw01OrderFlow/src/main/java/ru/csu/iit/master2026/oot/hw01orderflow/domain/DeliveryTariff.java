@@ -15,4 +15,8 @@ public interface DeliveryTariff {
     default boolean isExpress() {
         return false;
     }
+
+    default String deliveryMessage() {
+        return "";
+    }
 }

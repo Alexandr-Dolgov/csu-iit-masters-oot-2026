@@ -14,15 +14,9 @@ public final class ConsoleNotifier implements Notifier {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
 
-        var delivery = order.delivery();
-        if (delivery.isExpress()) {
-            var deliveryMessage = switch (delivery.days()) {
-                case 0 -> " Экспресс-доставка: привезём сегодня.";
-                case 1 -> " Экспресс-доставка: привезём завтра.";
-                default -> "";
-            };
-
-            text = text.concat(deliveryMessage);
+        String deliveryMessage = order.delivery().deliveryMessage();
+        if (!deliveryMessage.isEmpty()) {
+            text += " " + deliveryMessage;
         }
 
         smsOrEmail(order, text);
