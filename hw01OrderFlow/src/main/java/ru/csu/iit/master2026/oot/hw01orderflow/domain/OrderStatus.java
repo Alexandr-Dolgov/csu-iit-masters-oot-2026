@@ -38,6 +38,18 @@ public enum OrderStatus {
 
     SHIPPED {
         @Override
+        OrderStatus deliver() {
+            return DELIVERED;
+        }
+
+        @Override
+        public boolean paid() {
+            return true;
+        }
+    },
+
+    DELIVERED {
+        @Override
         public boolean paid() {
             return true;
         }
@@ -56,6 +68,10 @@ public enum OrderStatus {
 
     OrderStatus cancel() {
         throw forbidden("отменить");
+    }
+
+    OrderStatus deliver() {
+        throw forbidden("вручить");
     }
 
     /** Деньги за заказ получены. */
