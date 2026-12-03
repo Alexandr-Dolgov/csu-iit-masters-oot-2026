@@ -8,6 +8,7 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,6 +40,19 @@ class SalesReportTest {
                 ORD-1  PAID      65490.00 руб.
                 ORD-2  NEW       650.00 руб.
                 Заказов: 2, экспресс: 1, выручка: 65490.00 руб., крупнейший: ORD-1""");
+    }
+
+    @Test
+    void экспресс_в_день_заказа_тоже_считается_экспрессом() {
+        Customer boris = new Customer(new CustomerId("c-2"), "Борис",
+                new Email("boris@example.ru"), "+79000000002");
+        new PlaceOrder(repository, new RecordingNotifier()).place(Order.builder()
+                .customer(boris)
+                .item("Кружка", 1, rubles(350))
+                .delivery(new SameDayDelivery()));
+
+        assertThat(new TextSalesReport(repository).render()).endsWith(
+                "Заказов: 3, экспресс: 2, выручка: 65490.00 руб., крупнейший: ORD-1");
     }
 
     @Test
