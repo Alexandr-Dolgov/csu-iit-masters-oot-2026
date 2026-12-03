@@ -1,5 +1,7 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.domain;
 
+import java.util.Optional;
+
 /**
  * Тариф доставки: сколько стоит и сколько дней везти.
  *
@@ -11,4 +13,8 @@ public interface DeliveryTariff {
     Money cost(Money goods);
 
     int days();
+
+    default Optional<String> notice() { return Optional.empty(); }
+
+    default boolean isExpress() { return false; }
 }
