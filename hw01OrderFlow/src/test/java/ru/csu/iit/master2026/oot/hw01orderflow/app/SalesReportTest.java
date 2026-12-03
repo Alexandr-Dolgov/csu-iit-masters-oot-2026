@@ -8,6 +8,7 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
@@ -67,4 +68,37 @@ class SalesReportTest {
                  ORD-3  NEW       1250.00 руб.
                  Заказов: 3, экспресс: 2, выручка: 65490.00 руб., крупнейший: ORD-1""");
      }
+
+    @Test
+    void markdown_таблица() {
+        Customer anna = new Customer(new CustomerId("c-1"), "Анна",
+                new Email("anna@example.ru"), "+79000000001");
+        PlaceOrder placeOrder = new PlaceOrder(repository, new RecordingNotifier());
+        Order shipped = placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Кружка", 2, rubles(350))
+                .delivery(new Pickup()));
+        shipped.pay();
+        shipped.ship();
+
+        assertThat(new MarkdownSalesReport(repository).render()).isEqualTo("""
+                | id | status | total |
+                |---|---|---|
+                | ORD-1 | PAID | 65490.00 руб. |
+                | ORD-2 | NEW | 650.00 руб. |
+                | ORD-3 | SHIPPED | 700.00 руб. |
+
+                Заказов: 3, экспресс: 1, выручка: 66190.00 руб., крупнейший: ORD-1
+                """);
+    }
+
+    @Test
+    void markdown_пустой() {
+        assertThat(new MarkdownSalesReport(new InMemoryOrderRepository()).render()).isEqualTo("""
+                | id | status | total |
+                |---|---|---|
+
+                Заказов: 0, экспресс: 0, выручка: 0.00 руб., крупнейший: —
+                """);
+    }
 }
