@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Примеры, с которых можно начать. Уберите {@code @Disabled}, когда появится реализация, и допишите свои тесты. */
-@Disabled("Снимите, когда реализуете Amount, Account, команды и Ledger")
 class BankExampleTest {
 
     private final Account anna = Account.debit(new AccountId("40817-001"));
@@ -41,5 +40,12 @@ class BankExampleTest {
 
         assertThat(boris.balance()).isEqualTo(-100_000);
         assertThat(boris.available()).isEqualTo(Amount.ZERO);
+    }
+
+    @Test
+    void неправильный_перевод_отклоняется_и_не_записывается_в_журнал_операций() {
+        assertThatThrownBy(() -> ledger.run(new Transfer(anna, boris, Amount.rubles(200))))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(ledger.size()).isZero();
     }
 }
