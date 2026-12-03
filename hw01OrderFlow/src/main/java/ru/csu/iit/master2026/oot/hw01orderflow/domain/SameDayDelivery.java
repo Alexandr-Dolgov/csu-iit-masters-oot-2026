@@ -18,4 +18,9 @@ public class SameDayDelivery implements DeliveryTariff {
     public boolean express() {
         return true;
     }
+
+    @Override
+    public boolean isDelivery() {
+        return true;
+    }
 }

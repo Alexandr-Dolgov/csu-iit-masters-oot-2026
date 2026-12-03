@@ -13,4 +13,6 @@ public interface DeliveryTariff {
     int days();
 
     boolean express();
+
+    boolean isDelivery();
 }

@@ -13,10 +13,12 @@ public final class ConsoleNotifier implements Notifier {
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
-        if (order.delivery().express()) {
-            text += " Экспресс-доставка: ";
+        if (order.delivery().isDelivery()) {
+            if (order.delivery().express()) {
+                text += " Экспресс-доставка: ";
+            }
+            text += deliveryDaysText(order.delivery().days());
         }
-        text += deliveryDaysText(order.delivery().days());
         smsOrEmail(order, text);
     }
 

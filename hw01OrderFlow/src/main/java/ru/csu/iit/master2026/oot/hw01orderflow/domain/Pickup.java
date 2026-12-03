@@ -17,4 +17,9 @@ public record Pickup() implements DeliveryTariff {
     public boolean express() {
         return false;
     }
+
+    @Override
+    public boolean isDelivery() {
+        return false;
+    }
 }

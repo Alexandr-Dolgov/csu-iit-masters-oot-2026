@@ -20,4 +20,9 @@ public record CourierDelivery() implements DeliveryTariff {
     public boolean express() {
         return false;
     }
+
+    @Override
+    public boolean isDelivery() {
+        return false;
+    }
 }
