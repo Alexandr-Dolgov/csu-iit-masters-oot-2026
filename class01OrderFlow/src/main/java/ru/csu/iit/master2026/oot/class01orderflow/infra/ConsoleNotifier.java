@@ -1,7 +1,7 @@
 package ru.csu.iit.master2026.oot.class01orderflow.infra;
 
 import ru.csu.iit.master2026.oot.class01orderflow.app.Notifier;
-import ru.csu.iit.master2026.oot.class01orderflow.domain.ExpressDelivery;
+//import ru.csu.iit.master2026.oot.class01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.Order;
 
@@ -14,8 +14,9 @@ public final class ConsoleNotifier implements Notifier {
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
-        if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
+        String promise = order.delivery().expressPromise();
+        if (promise != null) {
+            text += " Экспресс-доставка: " + promise;
         }
         smsOrEmail(order, text);
     }

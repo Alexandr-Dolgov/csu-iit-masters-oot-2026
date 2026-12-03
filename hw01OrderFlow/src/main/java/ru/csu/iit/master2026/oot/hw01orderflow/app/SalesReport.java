@@ -35,7 +35,7 @@ public abstract class SalesReport {
         int express = 0;
         Money revenue = Money.ZERO;
         for (Order order : all) {
-            if (order.delivery() instanceof ExpressDelivery) {
+            if (order.delivery() .isExpress()) {
                 express++;
             }
             if (order.status().paid()) {

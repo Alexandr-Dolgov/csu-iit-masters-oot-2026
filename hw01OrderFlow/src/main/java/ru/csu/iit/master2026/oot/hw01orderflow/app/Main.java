@@ -1,15 +1,6 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CourierDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Customer;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
@@ -67,6 +58,11 @@ public class Main {
                 .customer(anna)
                 .items(kettleAndMugs)
                 .delivery(new Pickup()));
+
+        placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Кружка", 1, rubles(350))
+                .delivery(new SameDayDelivery()));
 
         System.out.println(report.render());
         System.out.println();
