@@ -1,6 +1,6 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
+// import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderId;
@@ -35,11 +35,14 @@ public abstract class SalesReport {
         int express = 0;
         Money revenue = Money.ZERO;
         for (Order order : all) {
-            if (order.delivery() instanceof ExpressDelivery) {
-                express++;
-            }
+            // if (order.delivery() instanceof ExpressDelivery) {
+                // express++;
+            // }
             if (order.status().paid()) {
                 revenue = revenue.plus(order.total());
+            }
+            if (order.delivery().isExpress()) {
+                express++;
             }
             row(out, order);
         }

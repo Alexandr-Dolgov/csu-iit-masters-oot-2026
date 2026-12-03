@@ -10,6 +10,7 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
@@ -26,7 +27,8 @@ public class Main {
         PlaceOrder placeOrder = new PlaceOrder(orders, notifier);
         PayOrder payOrder = new PayOrder(orders, notifier);
         ShipOrder shipOrder = new ShipOrder(orders, notifier);
-        SalesReport report = new TextSalesReport(orders);
+        //SalesReport report = new TextSalesReport(orders);
+        SalesReport report = new ByStatusSalesReport(orders);
         SalesReport csv = new CsvSalesReport(orders);
 
         Customer anna = new Customer(new CustomerId("c-1"), "Анна",
@@ -61,6 +63,13 @@ public class Main {
                 .promo(Promo.SAVE10));
         payOrder.pay(third.id(), rubles(58991));
         shipOrder.ship(third.id());
+
+        Order fourth = placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Кружка", 1, rubles(350))
+                .delivery(new SameDayDelivery()));
+        payOrder.pay(fourth.id(), rubles(1250));
+        shipOrder.ship(fourth.id());
 
         // Новое требование логистики: самовывоз, бесплатно, в день заказа
         placeOrder.place(Order.builder()

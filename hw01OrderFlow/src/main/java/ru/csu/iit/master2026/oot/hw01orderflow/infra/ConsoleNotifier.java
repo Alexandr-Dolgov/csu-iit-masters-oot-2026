@@ -1,9 +1,11 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.infra;
 
 import ru.csu.iit.master2026.oot.hw01orderflow.app.Notifier;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
+// import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
+
+import java.util.Optional;
 
 /** Правила поддержки из legacy: тексты сообщений; крупные заказы — по SMS, остальные — письмом. */
 public final class ConsoleNotifier implements Notifier {
@@ -14,9 +16,13 @@ public final class ConsoleNotifier implements Notifier {
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
-        if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
+        Optional<String> notice = order.delivery().notice();
+        if (notice.isPresent()) {
+            text += " " + notice.get();
         }
+        // if (order.delivery() instanceof ExpressDelivery) {
+            // text += " Экспресс-доставка: привезём завтра.";
+        // }
         smsOrEmail(order, text);
     }
 
