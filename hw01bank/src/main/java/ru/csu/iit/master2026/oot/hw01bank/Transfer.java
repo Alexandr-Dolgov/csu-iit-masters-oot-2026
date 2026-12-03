@@ -1,22 +1,46 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
+import java.util.Objects;
+
 /**
- * Перевод между счетами. Атомарен: и выполнение, и отмена либо меняют оба счёта, либо ни одного.
+ * Перевод между счетами.
+ * Выполнение и отмена операции атомарны.
  */
 public final class Transfer implements Command {
 
-    /** @throws IllegalArgumentException если {@code from} и {@code to} — один и тот же счёт */
+    private final Account from;
+    private final Account to;
+    private final Amount amount;
+
     public Transfer(Account from, Account to, Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        this.from = Objects.requireNonNull(from);
+        this.to = Objects.requireNonNull(to);
+        this.amount = Objects.requireNonNull(amount);
+
+        if (from.equals(to)) {
+            throw new IllegalArgumentException(
+                    "Нельзя перевести деньги на тот же счёт");
+        }
     }
 
     @Override
     public void execute() {
-        throw new UnsupportedOperationException("TODO");
+        move(from, to);
     }
 
     @Override
     public void undo() {
-        throw new UnsupportedOperationException("TODO");
+        move(to, from);
+    }
+
+    private void move(Account source, Account target) {
+        source.withdraw(amount);
+
+        try {
+            target.deposit(amount);
+        } catch (RuntimeException e) {
+            source.deposit(amount);
+            throw e;
+        }
     }
 }
