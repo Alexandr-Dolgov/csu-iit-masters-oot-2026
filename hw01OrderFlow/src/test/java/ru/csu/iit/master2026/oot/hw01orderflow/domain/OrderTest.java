@@ -62,6 +62,13 @@ class OrderTest {
     }
 
     @Test
+    void доставка_в_день_заказа_стоит_900_рублей() {
+        var order = Order.builder().customer(customer).items(items).delivery(new SameDayDelivery()).build(id);
+
+        assertThat(order.total()).isEqualTo(rubles(4090));
+    }
+
+    @Test
     void страховка_3_процента_от_всей_суммы() {
         var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).insured().build(id);
 
@@ -169,5 +176,75 @@ class OrderTest {
         var b = Order.builder().customer(customer).items(items).delivery(new ExpressDelivery()).build(id);
 
         assertThat(a).isEqualTo(b);
+    }
+
+    @Test
+    void оплаченный_заказ_можно_передать_на_сборку() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        order.pay();
+        order.assemble();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.ASSEMBLING);
+        assertThat(order.status().paid()).isTrue();
+    }
+
+    @Test
+    void неоплаченный_заказ_нельзя_собирать() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        assertThatThrownBy(order::assemble)
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+    }
+
+    @Test
+    void заказ_после_сборки_можно_отправить() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        order.pay();
+        order.assemble();
+        order.ship();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    void дважды_начать_сборку_нельзя() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        order.pay();
+        order.assemble();
+
+        assertThatThrownBy(order::assemble)
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void отправленный_заказ_нельзя_собирать() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        order.pay();
+        order.ship();
+
+        assertThatThrownBy(order::assemble)
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void отменённый_заказ_нельзя_собирать() {
+        var order = Order.builder().customer(customer).items(items)
+                .delivery(new CourierDelivery()).build(id);
+
+        order.cancel();
+
+        assertThatThrownBy(order::assemble)
+                .isInstanceOf(IllegalStateException.class);
     }
 }

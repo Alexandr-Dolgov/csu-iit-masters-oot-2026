@@ -10,6 +10,13 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
+import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 
@@ -58,5 +65,109 @@ class OrderScenariosTest {
 
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+    }
+
+    @Test
+    void уведомления_экспресс_доставки_содержат_срок() {
+        var output = new ByteArrayOutputStream();
+        var original = System.out;
+
+        try {
+            System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+
+            var consolePlaceOrder = new PlaceOrder(repository, new ConsoleNotifier());
+
+            consolePlaceOrder.place(Order.builder()
+                    .customer(anna)
+                    .items(laptop)
+                    .delivery(new ExpressDelivery()));
+
+            consolePlaceOrder.place(Order.builder()
+                    .customer(anna)
+                    .items(laptop)
+                    .delivery(new SameDayDelivery()));
+        } finally {
+            System.setOut(original);
+        }
+
+        assertThat(output.toString(StandardCharsets.UTF_8))
+                .contains("Экспресс-доставка: привезём завтра.")
+                .contains("Экспресс-доставка: привезём сегодня.");
+    }
+
+    @Test
+    void обычная_доставка_не_содержит_обещания_срока() {
+        var output = new ByteArrayOutputStream();
+        var original = System.out;
+
+        try {
+            System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+
+            var consolePlaceOrder = new PlaceOrder(repository, new ConsoleNotifier());
+
+            consolePlaceOrder.place(Order.builder()
+                    .customer(anna)
+                    .items(laptop)
+                    .delivery(new CourierDelivery()));
+
+            consolePlaceOrder.place(Order.builder()
+                    .customer(anna)
+                    .items(laptop)
+                    .delivery(new Pickup()));
+        } finally {
+            System.setOut(original);
+        }
+
+        assertThat(output.toString(StandardCharsets.UTF_8))
+                .contains("ORD-1", "ORD-2")
+                .doesNotContain("Экспресс-доставка");
+    }
+
+    @Test
+    void отмена_заказа_на_сборке_возвращает_95_процентов() {
+        Order order = placeOrder.place(
+                Order.builder().customer(anna)
+                        .items(laptop)
+                        .delivery(new CourierDelivery()));
+
+        payOrder.pay(order.id(), rubles(64990));
+        order.assemble();
+
+        cancelOrder.cancel(order.id());
+
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(notifier.events).containsExactly(
+                "placed ORD-1",
+                "paid ORD-1",
+                "cancelled ORD-1 refund 61740.50 руб.");
+    }
+
+    @Test
+    void отмена_неоплаченного_заказа_без_возврата() {
+        Order order = placeOrder.place(
+                Order.builder().customer(anna)
+                        .items(laptop)
+                        .delivery(new CourierDelivery()));
+
+        cancelOrder.cancel(order.id());
+
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(order.refund()).isEqualTo(rubles(0));
+    }
+
+    @Test
+    void заказ_на_сборке_нельзя_оплатить_повторно() {
+        Order order = placeOrder.place(
+                Order.builder().customer(anna)
+                        .items(laptop)
+                        .delivery(new CourierDelivery()));
+
+        payOrder.pay(order.id(), rubles(64990));
+        order.assemble();
+
+        assertThatThrownBy(order::pay)
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(order.status()).isEqualTo(OrderStatus.ASSEMBLING);
     }
 }

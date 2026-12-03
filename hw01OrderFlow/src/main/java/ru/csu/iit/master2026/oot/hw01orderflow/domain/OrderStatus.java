@@ -21,6 +21,11 @@ public enum OrderStatus {
 
     PAID {
         @Override
+        OrderStatus assemble() {
+            return ASSEMBLING;
+        }
+
+        @Override
         OrderStatus ship() {
             return SHIPPED;
         }
@@ -36,6 +41,28 @@ public enum OrderStatus {
         }
     },
 
+    ASSEMBLING {
+        @Override
+        OrderStatus ship() {
+            return SHIPPED;
+        }
+
+        @Override
+        OrderStatus cancel() {
+            return CANCELLED;
+        }
+
+        @Override
+        public boolean paid() {
+            return true;
+        }
+
+        @Override
+        Money refund(Money total) {
+            return total.minus(total.percent(5));
+        }
+    },
+
     SHIPPED {
         @Override
         public boolean paid() {
@@ -45,9 +72,12 @@ public enum OrderStatus {
 
     CANCELLED;
 
-    /** Переходы по умолчанию запрещены: статус разрешает только свои. */
     OrderStatus pay() {
         throw forbidden("оплатить");
+    }
+
+    OrderStatus assemble() {
+        throw forbidden("начать сборку");
     }
 
     OrderStatus ship() {
@@ -58,9 +88,12 @@ public enum OrderStatus {
         throw forbidden("отменить");
     }
 
-    /** Деньги за заказ получены. */
     public boolean paid() {
         return false;
+    }
+
+    Money refund(Money total) {
+        return paid() ? total : Money.ZERO;
     }
 
     private IllegalStateException forbidden(String action) {
