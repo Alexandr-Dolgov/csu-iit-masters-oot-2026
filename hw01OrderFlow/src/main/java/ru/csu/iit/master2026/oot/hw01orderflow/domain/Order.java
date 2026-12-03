@@ -120,6 +120,11 @@ public final class Order implements Iterable<OrderItem> {
         status = status.cancel();
     }
 
+    /** Возврат отправленного заказа: {@code SHIPPED → RETURNED}, из остальных статусов нельзя. */
+    public void returnOrder() {
+        status = status.returnOrder();
+    }
+
     public OrderId id() {
         return id;
     }
