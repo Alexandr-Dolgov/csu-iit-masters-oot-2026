@@ -17,6 +17,9 @@ public enum OrderStatus {
         OrderStatus cancel() {
             return CANCELLED;
         }
+
+        @Override
+        OrderStatus hold() { return ON_HOLD; }
     },
 
     PAID {
@@ -31,6 +34,9 @@ public enum OrderStatus {
         }
 
         @Override
+        OrderStatus hold() { return ON_HOLD; }
+
+        @Override
         public boolean paid() {
             return true;
         }
@@ -43,7 +49,19 @@ public enum OrderStatus {
         }
     },
 
-    CANCELLED;
+    CANCELLED,
+
+    ON_HOLD {
+        @Override
+        OrderStatus resume(OrderStatus before) {
+            return before;
+        }
+
+        @Override
+        OrderStatus cancel() {
+            return CANCELLED;
+        }
+    };
 
     /** Переходы по умолчанию запрещены: статус разрешает только свои. */
     OrderStatus pay() {
@@ -57,6 +75,11 @@ public enum OrderStatus {
     OrderStatus cancel() {
         throw forbidden("отменить");
     }
+
+    OrderStatus hold() { throw forbidden("приостановить"); }
+
+    OrderStatus resume(OrderStatus before) { throw forbidden("возобновить"); }
+
 
     /** Деньги за заказ получены. */
     public boolean paid() {
