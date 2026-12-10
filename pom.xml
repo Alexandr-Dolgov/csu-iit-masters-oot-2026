@@ -25,6 +25,7 @@
         <module>class03OrderFlow</module>
         <module>class04base</module>
         <module>class04OrderFlow</module>
+        <module>class06base</module>
         <module>hw01OrderFlow</module>
         <module>hw01bank</module>
     </modules>
