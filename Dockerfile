@@ -13,6 +13,7 @@ COPY class03OrderFlow/pom.xml class03OrderFlow/
 COPY class04base/pom.xml class04base/
 COPY class04OrderFlow/pom.xml class04OrderFlow/
 COPY class06base/pom.xml class06base/
+COPY class06OrderFlow/pom.xml class06OrderFlow/
 COPY hw01OrderFlow/pom.xml hw01OrderFlow/
 COPY hw01bank/pom.xml hw01bank/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline

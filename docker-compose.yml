@@ -60,6 +60,18 @@ services:
     environment:
       MAIN_CLASS: ru.csu.iit.master2026.oot.class04orderflow.app.Main
       JAVA_TOOL_OPTIONS: "-Xmx256m"
+  class06orderflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: class06OrderFlow
+        MAIN_CLASS: ru.csu.iit.master2026.oot.class06orderflow.app.Main
+    image: oot/class06orderflow
+    pull_policy: build
+    environment:
+      MAIN_CLASS: ru.csu.iit.master2026.oot.class06orderflow.app.Main
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
   hw01orderflow:
     build:
       context: .
