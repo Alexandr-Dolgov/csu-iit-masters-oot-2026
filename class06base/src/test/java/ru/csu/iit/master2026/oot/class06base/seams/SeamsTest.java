@@ -14,28 +14,19 @@ class SeamsTest {
             new Invoice("INV-1", "anna@example.ru", 3490),
             new Invoice("INV-2", "boris@example.ru", 0));
 
-    /** Подкласс только для теста: тот же run, отправка — в список. */
-    static class TestingBillingJob extends BillingJob {
-
-        final List<String> sent = new ArrayList<>();
-
-        @Override
-        protected void send(String to, String text) {
-            sent.add(to + ": " + text);
-        }
-    }
-
     @Test
-    void подкласс_переопределяет_отправку_правила_проверяются() {
-        TestingBillingJob job = new TestingBillingJob();
+    void почта_через_конструктор_двойник_лямбда() {
+        List<String> sent = new ArrayList<>();
+        BillingJob job = new BillingJob((to, text) -> sent.add(to + ": " + text));
 
         assertThat(job.run(invoices)).isEqualTo(1);
-        assertThat(job.sent).containsExactly("anna@example.ru: Счёт INV-1: 3490 руб.");
+        assertThat(sent).containsExactly("anna@example.ru: Счёт INV-1: 3490 руб.");
     }
 
     @Test
-    void без_подкласса_по_прежнему_сеть() {
+    void старый_конструктор_по_прежнему_с_настоящей_почтой() {
         assertThatThrownBy(() -> new BillingJob().run(invoices))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Нет соединения с smtp.shop.example:25");
     }
 }
