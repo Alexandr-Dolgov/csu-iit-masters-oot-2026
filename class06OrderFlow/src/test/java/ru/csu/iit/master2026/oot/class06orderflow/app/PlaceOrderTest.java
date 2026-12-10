@@ -45,7 +45,7 @@ class PlaceOrderTest {
         InMemoryOrderRepository orders = new InMemoryOrderRepository();
         RecordingNotifier notifier = new RecordingNotifier();
 
-        Order order = new PlaceOrder(orders, notifier).place(Order.builder()
+        Order order = new PlaceOrder(orders, notifier, TestClocks.DEC_10).place(Order.builder()
                 .customer(anna).item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery()));
 
         assertThat(orders.find(order.id())).contains(order);
@@ -56,7 +56,7 @@ class PlaceOrderTest {
     void заглушка_выдаёт_номер_заказа() {
         RecordingNotifier notifier = new RecordingNotifier();
 
-        Order order = new PlaceOrder(new FixedIdRepository(), notifier).place(Order.builder()
+        Order order = new PlaceOrder(new FixedIdRepository(), notifier, TestClocks.DEC_10).place(Order.builder()
                 .customer(anna).item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery()));
 
         assertThat(order.id()).isEqualTo(new OrderId("ORD-42"));
@@ -64,12 +64,11 @@ class PlaceOrderTest {
     }
 
     @Test
-    void новогодний_промокод_действует() {
-        // Тест-бомба: 1 января 2027 года он упадёт, хотя код никто не трогал.
-        // А тест «истёкший промокод отклоняется» не написать вовсе: дата — LocalDate.now() внутри place
+    void новогодний_промокод_действует_31_декабря_в_23_59() {
+        // Часы остановлены на последней минуте года: тест не зависит от дня запуска
         RecordingNotifier notifier = new RecordingNotifier();
 
-        new PlaceOrder(new InMemoryOrderRepository(), notifier).place(Order.builder()
+        new PlaceOrder(new InMemoryOrderRepository(), notifier, TestClocks.DEC_31_LAST_MINUTE).place(Order.builder()
                 .customer(anna).item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery())
                 .promo(Promo.NEWYEAR15));
 
@@ -78,7 +77,7 @@ class PlaceOrderTest {
 
     @Test
     void пустышка_пустой_заказ_не_оформлен_уведомлять_некого() {
-        PlaceOrder placeOrder = new PlaceOrder(new FixedIdRepository(), new DummyNotifier());
+        PlaceOrder placeOrder = new PlaceOrder(new FixedIdRepository(), new DummyNotifier(), TestClocks.DEC_10);
 
         assertThatThrownBy(() -> placeOrder.place(Order.builder()
                 .customer(anna).delivery(new CourierDelivery())))

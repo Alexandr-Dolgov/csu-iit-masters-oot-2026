@@ -26,7 +26,7 @@ class PlaceOrderMockitoTest {
 
     private final OrderRepository orders = mock(OrderRepository.class);
     private final Notifier notifier = mock(Notifier.class);
-    private final PlaceOrder placeOrder = new PlaceOrder(orders, notifier);
+    private final PlaceOrder placeOrder = new PlaceOrder(orders, notifier, TestClocks.DEC_10);
 
     @Test
     void заказ_сохранён_и_клиент_уведомлён() {

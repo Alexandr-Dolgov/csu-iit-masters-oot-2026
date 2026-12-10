@@ -24,7 +24,7 @@ class SalesReportTest {
 
     @BeforeEach
     void twoOrders() {
-        PlaceOrder placeOrder = new PlaceOrder(repository, new RecordingNotifier());
+        PlaceOrder placeOrder = new PlaceOrder(repository, new RecordingNotifier(), TestClocks.DEC_10);
         Order paid = placeOrder.place(Order.builder()
                 .customer(anna)
                 .item("Ноутбук", 1, rubles(64990))

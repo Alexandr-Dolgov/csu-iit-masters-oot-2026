@@ -12,6 +12,7 @@ import ru.csu.iit.master2026.oot.class06orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.class06orderflow.domain.Promo;
 import ru.csu.iit.master2026.oot.class06orderflow.infra.ConsoleInfrastructure;
 
+import java.time.Clock;
 import java.util.List;
 
 import static ru.csu.iit.master2026.oot.class06orderflow.domain.Money.rubles;
@@ -22,7 +23,7 @@ public class Main {
     public static void main(String[] args) {
         // Единственное место, где названо конкретное семейство
         Infrastructure infra = new ConsoleInfrastructure();
-        PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier());
+        PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), Clock.systemDefaultZone());
         PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
         ShipOrder shipOrder = new ShipOrder(infra.orders(), infra.notifier());
         SalesReport report = new TextSalesReport(infra.orders());

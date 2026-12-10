@@ -23,7 +23,7 @@ class OrderScenariosTest {
     private final List<OrderItem> laptop = List.of(new OrderItem("Ноутбук", 1, rubles(64990)));
 
     private final TestInfrastructure infra = new TestInfrastructure();
-    private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier());
+    private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
     private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
