@@ -6,7 +6,7 @@ import ru.csu.iit.master2026.oot.class06orderflow.domain.Order;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Фальшивый нотификатор: ничего не отправляет, только запоминает. */
+/** Шпион: ничего не отправляет, запоминает события. Что проверить, решает тест — после действия. */
 class RecordingNotifier implements Notifier {
 
     final List<String> events = new ArrayList<>();
