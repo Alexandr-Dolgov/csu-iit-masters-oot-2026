@@ -8,6 +8,7 @@ import ru.csu.iit.master2026.oot.class06orderflow.domain.Email;
 import ru.csu.iit.master2026.oot.class06orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.class06orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.class06orderflow.domain.OrderId;
+import ru.csu.iit.master2026.oot.class06orderflow.domain.Promo;
 import ru.csu.iit.master2026.oot.class06orderflow.infra.InMemoryOrderRepository;
 
 import java.util.List;
@@ -60,6 +61,19 @@ class PlaceOrderTest {
 
         assertThat(order.id()).isEqualTo(new OrderId("ORD-42"));
         assertThat(notifier.events).containsExactly("placed ORD-42");
+    }
+
+    @Test
+    void новогодний_промокод_действует() {
+        // Тест-бомба: 1 января 2027 года он упадёт, хотя код никто не трогал.
+        // А тест «истёкший промокод отклоняется» не написать вовсе: дата — LocalDate.now() внутри place
+        RecordingNotifier notifier = new RecordingNotifier();
+
+        new PlaceOrder(new InMemoryOrderRepository(), notifier).place(Order.builder()
+                .customer(anna).item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery())
+                .promo(Promo.NEWYEAR15));
+
+        assertThat(notifier.events).containsExactly("placed ORD-1");
     }
 
     @Test

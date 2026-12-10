@@ -138,6 +138,10 @@ public final class Order implements Iterable<OrderItem> {
         return delivery;
     }
 
+    public Promo promo() {
+        return promo;
+    }
+
     public OrderStatus status() {
         return status;
     }
