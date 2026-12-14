@@ -33,7 +33,7 @@ class PlaceOrderTest {
     }
 
     /** Заглушка: на nextId — заготовленный номер; что сохраняли, не запоминает. */
-    static final class FixedIdRepository implements OrderRepository {
+    static final class FixedIdEmptyRepository implements OrderRepository {
         public OrderId nextId() { return new OrderId("ORD-42"); }
         public void save(Order order) { }
         public Optional<Order> find(OrderId id) { return Optional.empty(); }
@@ -56,7 +56,7 @@ class PlaceOrderTest {
     void заглушка_выдаёт_номер_заказа() {
         RecordingNotifier notifier = new RecordingNotifier();
 
-        Order order = new PlaceOrder(new FixedIdRepository(), notifier, TestClocks.DEC_10).place(Order.builder()
+        Order order = new PlaceOrder(new FixedIdEmptyRepository(), notifier, TestClocks.DEC_10).place(Order.builder()
                 .customer(anna).item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery()));
 
         assertThat(order.id()).isEqualTo(new OrderId("ORD-42"));
@@ -76,8 +76,8 @@ class PlaceOrderTest {
     }
 
     @Test
-    void пустышка_пустой_заказ_не_оформлен_уведомлять_некого() {
-        PlaceOrder placeOrder = new PlaceOrder(new FixedIdRepository(), new DummyNotifier(), TestClocks.DEC_10);
+    void t() {
+        PlaceOrder placeOrder = new PlaceOrder(new FixedIdEmptyRepository(), new DummyNotifier(), TestClocks.DEC_10);
 
         assertThatThrownBy(() -> placeOrder.place(Order.builder()
                 .customer(anna).delivery(new CourierDelivery())))

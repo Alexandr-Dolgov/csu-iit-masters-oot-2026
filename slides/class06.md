@@ -175,7 +175,7 @@ layout: default
 
 <div class="text-sm opacity-70">
 
-«Мок» в разговоре часто зовут любой двойник, и Mockito называет так всё, что создаёт `mock()`. В курсе мок — только двойник, который проверяет вызовы. Родовое слово — **двойник**.
+«Мок» в разговоре часто зовут любой двойник, и Mockito называет так всё, что создаёт `mock()`. В курсе мок — только двойник, который проверяет вызовы.
 
 </div>
 
@@ -284,7 +284,7 @@ reset.requestReset("anna@example.ru");
 mock.verify();
 ```
 
-<div class="callout text-sm mt-3">
+<div class="callout text-sm mt-3" style="padding: 0.7rem 0.6rem 0.2rem">
 
 Шпион — **проверка состояния**: тест смотрит, что накопилось. Мок — **проверка поведения**: какие были вызовы. Мок падает на неожиданном вызове сразу — стек ведёт к месту ошибки.
 
@@ -456,17 +456,17 @@ class MockitoTest {
 
     @Test
     void заглушка_when_thenReturn_мок_verify() {
-        when(users.findByEmail("anna@example.ru"))   // заглушка
-                .thenReturn(Optional.of(anna));
+        when(users.findByEmail("anna@example.ru"))
+                .thenReturn(Optional.of(anna));  // заглушка
         when(tokens.issue("u-1")).thenReturn("t1");
 
         new PasswordReset(users, tokens, mailer, audit)
                 .requestReset("anna@example.ru");
 
-        verify(mailer).send("anna@example.ru",       // мок
+        verify(mailer).send("anna@example.ru",  // мок
                 "Сброс пароля",
                 "https://shop.example/reset?token=t1");
-        verifyNoInteractions(audit);                 // пустышка
+        verifyNoInteractions(audit);  // пустышка
     }
 }
 ```
@@ -836,7 +836,7 @@ layout: default
 
 <div class="mt-6 text-lg leading-relaxed">
 
-<div class="mb-5"><span class="accent font-bold">①</span> Двойник подменяет медленную, недетерминированную или внешнюю зависимость. Родовое слово — <b>двойник</b>; мок — один из пяти.</div>
+<div class="mb-5"><span class="accent font-bold">①</span> Двойник подменяет медленную, недетерминированную или внешнюю зависимость; мок — один из пяти.</div>
 
 <div class="mb-5"><span class="accent font-bold">②</span> Проверка состояния устойчивее проверки поведения. <code>verify</code> — когда вызов и есть результат: письмо, платёж, событие.</div>
 

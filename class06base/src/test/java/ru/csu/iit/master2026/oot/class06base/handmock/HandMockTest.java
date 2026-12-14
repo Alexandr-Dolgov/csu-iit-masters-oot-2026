@@ -25,7 +25,8 @@ class HandMockTest {
         Users users = mock(Users.class);
         TokenStore tokens = mock(TokenStore.class);
         Mailer mailer = mock(Mailer.class);
-        when(users.findByEmail("anna@example.ru")).thenReturn(Optional.of(new User("u-1", "anna@example.ru")));
+        when(users.findByEmail("anna@example.ru"))
+                .thenReturn(Optional.of(new User("u-1", "anna@example.ru")));
         when(tokens.issue("u-1")).thenReturn("t1");
 
         new PasswordReset(users, tokens, mailer, mock(AuditLog.class)).requestReset("anna@example.ru");
