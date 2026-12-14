@@ -29,6 +29,10 @@
         <module>class06OrderFlow</module>
         <module>hw01OrderFlow</module>
         <module>hw01bank</module>
+        <module>hw02OrderFlow</module>
+        <module>hw02web</module>
+        <module>hw02legacy</module>
+        <module>hw02di</module>
     </modules>
 
 </project>
