@@ -3,13 +3,12 @@ package ru.csu.iit.master2026.oot.class07orderflow;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import com.tngtech.archunit.lang.EvaluationResult;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static org.assertj.core.api.Assertions.assertThat;
 
-/** Правило зависимостей OrderFlow: стрелки идут внутрь — infra → app → domain. */
+/** Правило зависимостей OrderFlow: стрелки идут внутрь — infra → app → domain; boot собирает всех. */
 class ArchitectureTest {
 
     private static final JavaClasses classes = new ClassFileImporter()
@@ -19,18 +18,28 @@ class ArchitectureTest {
     @Test
     void domain_ни_от_кого_не_зависит() {
         noClasses().that().resideInAPackage("..domain..")
-                .should().dependOnClassesThat().resideInAnyPackage("..app..", "..infra..", "..vendor..")
+                .should().dependOnClassesThat().resideInAnyPackage("..app..", "..infra..", "..vendor..", "..boot..")
                 .check(classes);
     }
 
     @Test
-    void app_не_зависит_от_infra_нарушение_одно_main() {
-        EvaluationResult result = noClasses().that().resideInAPackage("..app..")
-                .should().dependOnClassesThat().resideInAPackage("..infra..")
-                .evaluate(classes);
+    void app_не_зависит_от_infra() {
+        noClasses().that().resideInAPackage("..app..")
+                .should().dependOnClassesThat().resideInAnyPackage("..infra..", "..vendor..", "..boot..")
+                .check(classes);
+    }
 
-        assertThat(result.getFailureReport().getDetails())
-                .isNotEmpty()
-                .allMatch(line -> line.startsWith("Method <ru.csu.iit.master2026.oot.class07orderflow.app.Main.main("));
+    @Test
+    void сторонний_клиент_видит_только_infra() {
+        classes().that().resideInAPackage("..vendor..")
+                .should().onlyHaveDependentClassesThat().resideInAnyPackage("..vendor..", "..infra..")
+                .check(classes);
+    }
+
+    @Test
+    void от_корня_композиции_не_зависит_никто() {
+        noClasses().that().resideOutsideOfPackage("..boot..")
+                .should().dependOnClassesThat().resideInAPackage("..boot..")
+                .check(classes);
     }
 }

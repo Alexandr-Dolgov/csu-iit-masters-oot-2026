@@ -1,5 +1,12 @@
-package ru.csu.iit.master2026.oot.class07orderflow.app;
+package ru.csu.iit.master2026.oot.class07orderflow.boot;
 
+import ru.csu.iit.master2026.oot.class07orderflow.app.CsvSalesReport;
+import ru.csu.iit.master2026.oot.class07orderflow.app.Infrastructure;
+import ru.csu.iit.master2026.oot.class07orderflow.app.PayOrder;
+import ru.csu.iit.master2026.oot.class07orderflow.app.PlaceOrder;
+import ru.csu.iit.master2026.oot.class07orderflow.app.SalesReport;
+import ru.csu.iit.master2026.oot.class07orderflow.app.ShipOrder;
+import ru.csu.iit.master2026.oot.class07orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.class07orderflow.domain.CourierDelivery;
 import ru.csu.iit.master2026.oot.class07orderflow.domain.Customer;
 import ru.csu.iit.master2026.oot.class07orderflow.domain.CustomerId;
@@ -17,7 +24,10 @@ import java.util.List;
 
 import static ru.csu.iit.master2026.oot.class07orderflow.domain.Money.rubles;
 
-/** Сценарий legacy.Main после рефакторинга. Здесь, и только здесь, собирается приложение. */
+/**
+ * Корень композиции: здесь, и только здесь, собирается приложение. Пакет boot знает всех —
+ * app, infra, domain, — а от него не зависит никто. Поэтому стрелки app → infra больше нет.
+ */
 public class Main {
 
     public static void main(String[] args) {
