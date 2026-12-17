@@ -142,6 +142,11 @@ public final class Order implements Iterable<OrderItem> {
         return promo;
     }
 
+    /** Нужен хранилищу: что сохранили, то и восстановим. */
+    public boolean insured() {
+        return insured;
+    }
+
     public OrderStatus status() {
         return status;
     }

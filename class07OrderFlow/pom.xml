@@ -17,9 +17,17 @@
         <assertj.version>3.26.3</assertj.version>
         <mockito.version>5.25.0</mockito.version>
         <archunit.version>1.3.0</archunit.version>
+        <h2.version>2.3.232</h2.version>
     </properties>
 
     <dependencies>
+        <!-- драйвер JDBC нужен только при запуске: адаптер видит java.sql -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+            <scope>runtime</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
