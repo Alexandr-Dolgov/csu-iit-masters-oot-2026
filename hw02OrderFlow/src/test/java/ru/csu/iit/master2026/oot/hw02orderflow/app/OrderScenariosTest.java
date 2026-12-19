@@ -24,7 +24,8 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final PayOrder payOrder = new PayOrder(infra.orders(),
+            event -> infra.notifier().orderPaid(((OrderPaid) event).order()));
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
