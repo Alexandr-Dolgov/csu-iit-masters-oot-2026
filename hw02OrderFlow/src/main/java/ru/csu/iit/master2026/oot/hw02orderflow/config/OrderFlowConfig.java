@@ -3,6 +3,8 @@ package ru.csu.iit.master2026.oot.hw02orderflow.config;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.AuditLog;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.AuditingOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
@@ -13,25 +15,39 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.EmailRule;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryAuditLog;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.SmsForCustomers;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.SmsForLargeOrders;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
+import java.util.List;
+import java.util.Set;
 
 @Configuration
 public class OrderFlowConfig {
 
     @Bean
-    public OrderRepository orders() {
-        return new InMemoryOrderRepository();
+    public OrderRepository orders(Clock clock, AuditLog auditLog) {
+        return new AuditingOrderRepository(new InMemoryOrderRepository(), clock, auditLog);
+    }
+
+    @Bean
+    public InMemoryAuditLog auditLog() {
+        return new InMemoryAuditLog();
     }
 
     @Bean
     public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+        var client = new ConsoleNotifier(List.of(new SmsForCustomers(Set.of()),
+                new SmsForLargeOrders(Money.rubles(10_000)), new EmailRule()));
+        return new CompositeNotifier(new RefundNotifier(), client);
     }
 
     @Bean
