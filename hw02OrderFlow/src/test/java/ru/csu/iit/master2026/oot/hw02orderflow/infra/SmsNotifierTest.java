@@ -2,6 +2,8 @@ package ru.csu.iit.master2026.oot.hw02orderflow.infra;
 
 import org.junit.jupiter.api.Test;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.NotificationFailedException;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.RetryingNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.DeliveryTariff;
@@ -145,4 +147,21 @@ class SmsNotifierTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void три_уведомления_через_повтор_дают_пять_вызовов_шлюза() {
+        Notifier notifier = new RetryingNotifier(
+                new SmsNotifier(new SmsGatewayClient(2)), 3);
+
+        String out = output(() -> {
+            notifier.orderPlaced(order("Анна", "+79000000001"));
+            notifier.orderPaid(order("Анна", "+79000000001"));
+            notifier.orderShipped(order("Анна", "+79000000001", new ExpressDelivery()));
+        });
+
+        assertThat(out.lines()).containsExactly(
+                "[SMS-GW 79000000001] Анна, заказ ORD-1 принят. Сумма: 3190.00 руб.",
+                "[SMS-GW 79000000001] Заказ ORD-1 оплачен",
+                "[SMS-GW 79000000001] Заказ ORD-1 передан в доставку, срок 1 дн."
+        );
+    }
 }
