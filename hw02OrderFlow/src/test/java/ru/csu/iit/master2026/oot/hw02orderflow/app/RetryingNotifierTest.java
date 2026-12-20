@@ -68,8 +68,24 @@ class RetryingNotifierTest {
     }
 
     @Test
-    void maxAttempts_меньше_единицы_запрещён() {
+    void maxAttempts_ноль_запрещён() {
         assertThatThrownBy(() -> new RetryingNotifier(inner, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void повторяет_orderCancelled_и_передаёт_refund() {
+        NotificationFailedException failure = new NotificationFailedException("сбой");
+        doThrow(failure).doNothing().when(inner).orderCancelled(order, rubles(350));
+
+        new RetryingNotifier(inner, 3).orderCancelled(order, rubles(350));
+
+        verify(inner, times(2)).orderCancelled(order, rubles(350));
+    }
+
+    @Test
+    void отрицательный_maxAttempts_запрещён() {
+        assertThatThrownBy(() -> new RetryingNotifier(inner, -1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
