@@ -6,8 +6,10 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.event.EventListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
@@ -21,9 +23,12 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Promo;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -40,6 +45,25 @@ class OrderFlowConfigTest {
             return Clock.fixed(
                     Instant.parse("2027-01-01T05:00:00Z"),
                     ZoneId.of("Asia/Yekaterinburg"));
+        }
+    }
+
+    @Configuration
+    static class WithPaidListener {
+
+        static final class PaidRecorder {
+
+            private final List<OrderPaid> paid = new ArrayList<>();
+
+            @EventListener
+            public void onOrderPaid(OrderPaid event) {
+                paid.add(event);
+            }
+        }
+
+        @Bean
+        PaidRecorder paidRecorder() {
+            return new PaidRecorder();
         }
     }
 
@@ -117,6 +141,30 @@ class OrderFlowConfigTest {
                     .promo(Promo.NEWYEAR15)))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("NEWYEAR15");
+        }
+    }
+
+    @Test
+    void новый_подписчик_получает_OrderPaid_через_новый_бин() {
+        try (var context = new AnnotationConfigApplicationContext(
+                OrderFlowConfig.class, FixedClockConfig.class, WithPaidListener.class)) {
+
+            PlaceOrder placeOrder = context.getBean(PlaceOrder.class);
+            PayOrder payOrder = context.getBean(PayOrder.class);
+
+            Order order = placeOrder.place(Order.builder()
+                    .customer(new Customer(new CustomerId("c-1"), "Анна",
+                            new Email("anna@example.ru"), "+79000000001"))
+                    .item("Кружка", 1, rubles(350))
+                    .delivery(new Pickup()));
+
+            assertThat(context.getBean(WithPaidListener.PaidRecorder.class).paid).isEmpty();
+
+            payOrder.pay(order.id(), rubles(350));
+
+            assertThat(context.getBean(WithPaidListener.PaidRecorder.class).paid)
+                    .extracting(OrderPaid::order)
+                    .containsExactly(order);
         }
     }
 }
