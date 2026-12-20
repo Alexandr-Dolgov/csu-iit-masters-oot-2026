@@ -9,6 +9,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 
 import java.util.List;
 
@@ -22,18 +23,19 @@ class OrderScenariosTest {
             new Email("anna@example.ru"), "+79000000001");
     private final List<OrderItem> laptop = List.of(new OrderItem("Ноутбук", 1, rubles(64990)));
 
-    private final TestInfrastructure infra = new TestInfrastructure();
-    private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
-    private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
+    private final InMemoryOrderRepository orders = new InMemoryOrderRepository();
+    private final RecordingNotifier notifier = new RecordingNotifier();
+    private final PlaceOrder placeOrder = new PlaceOrder(orders, notifier, TestClocks.DEC_10);
+    private final PayOrder payOrder = new PayOrder(orders, notifier);
+    private final CancelOrder cancelOrder = new CancelOrder(orders, notifier);
 
     @Test
     void заказ_сохранён_и_клиент_уведомлён() {
         Order order = placeOrder.place(
                 Order.builder().customer(anna).items(laptop).delivery(new ExpressDelivery()));
 
-        assertThat(infra.orders.find(order.id())).contains(order);
-        assertThat(infra.notifier.events).containsExactly("placed ORD-1");
+        assertThat(orders.find(order.id())).contains(order);
+        assertThat(notifier.events).containsExactly("placed ORD-1");
     }
 
     @Test
@@ -54,7 +56,7 @@ class OrderScenariosTest {
 
         cancelOrder.cancel(order.id());
 
-        assertThat(infra.notifier.events).containsExactly(
+        assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
     }
 }
