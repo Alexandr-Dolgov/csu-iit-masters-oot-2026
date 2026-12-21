@@ -3,6 +3,8 @@ package ru.csu.iit.master2026.oot.hw02orderflow.config;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.AuditLog;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.AuditingOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
@@ -15,6 +17,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryAuditLog;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
@@ -26,8 +29,13 @@ import java.time.Clock;
 public class OrderFlowConfig {
 
     @Bean
-    public OrderRepository orderRepository() {
-        return new InMemoryOrderRepository();
+    public InMemoryAuditLog auditLog() {
+        return new InMemoryAuditLog();
+    }
+
+    @Bean
+    public OrderRepository orderRepository(Clock clock, AuditLog log) {
+        return new AuditingOrderRepository(new InMemoryOrderRepository(), clock, log);
     }
 
     @Bean
