@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.event.EventListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
@@ -20,10 +21,16 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Email;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -127,6 +134,26 @@ class OrderFlowConfigTest {
     }
 
     @Test
+    void контекст_подключает_русскую_фабрику_текстов() {
+        try (var context = new AnnotationConfigApplicationContext(
+                OrderFlowConfig.class, FixedClockConfig.class)) {
+
+            assertThat(context.getBean(MessageTemplates.class)).isInstanceOf(RuTemplates.class);
+
+            Order order = Order.builder()
+                    .customer(new Customer(new CustomerId("c-1"), "Анна",
+                            new Email("anna@example.ru"), "+79000000001"))
+                    .item("Кружка", 1, rubles(350))
+                    .delivery(new Pickup())
+                    .build(new OrderId("ORD-1"));
+            Notifier notifier = context.getBean(Notifier.class);
+
+            assertThat(output(() -> notifier.orderPlaced(order)))
+                    .isEqualTo("[EMAIL anna@example.ru] Анна, заказ ORD-1 принят. Сумма: 350.00 руб.");
+        }
+    }
+
+    @Test
     void часы_из_контекста_доходят_до_PlaceOrder() {
         try (var context = new AnnotationConfigApplicationContext(
                 OrderFlowConfig.class, FixedClockConfig.class)) {
@@ -166,5 +193,17 @@ class OrderFlowConfigTest {
                     .extracting(OrderPaid::order)
                     .containsExactly(order);
         }
+    }
+
+    private static String output(Runnable action) {
+        PrintStream original = System.out;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try (PrintStream out = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
+            System.setOut(out);
+            action.run();
+        } finally {
+            System.setOut(original);
+        }
+        return buffer.toString(StandardCharsets.UTF_8).strip();
     }
 }

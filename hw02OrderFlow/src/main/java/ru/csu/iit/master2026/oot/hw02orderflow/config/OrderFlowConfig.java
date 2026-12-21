@@ -16,8 +16,10 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
@@ -36,8 +38,13 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public MessageTemplates messageTemplates() {
+        return new RuTemplates();
+    }
+
+    @Bean
+    public Notifier notifier(MessageTemplates templates) {
+        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier(templates));
     }
 
     @Bean
