@@ -3,16 +3,17 @@ package ru.csu.iit.master2026.oot.hw02orderflow.app;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
+import java.util.Objects;
 
 /** Сценарий «оплатить заказ»: клиент платит ровно сумму заказа. */
-public final class PayOrder {
+public class PayOrder {
 
     private final OrderRepository orders;
-    private final Notifier notifier;
+    private final OrderEvents  events;
 
-    public PayOrder(OrderRepository orders, Notifier notifier) {
+    public PayOrder(OrderRepository orders, OrderEvents events) {
         this.orders = orders;
-        this.notifier = notifier;
+        this.events = events;
     }
 
     public void pay(OrderId id, Money amount) {
@@ -24,6 +25,6 @@ public final class PayOrder {
         }
         order.pay();
         orders.save(order);
-        notifier.orderPaid(order);
+        events.publish(new OrderPaid(order));
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.*;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 
@@ -40,8 +41,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PayOrder payOrder(OrderRepository orders, Notifier notifier) {
-        return new PayOrder(orders, notifier);
+    public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
+        return new PayOrder(orders, events);
     }
 
     @Bean
@@ -62,5 +63,15 @@ public class OrderFlowConfig {
     @Bean
     public CsvSalesReport csvSalesReport(OrderRepository orders) {
         return new CsvSalesReport(orders);
+    }
+
+    @Bean
+    public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
+        return new SpringOrderEvents(publisher);
+    }
+
+    @Bean
+    public OrderPaidListener orderPaidListener(Notifier notifier) {
+        return new OrderPaidListener(notifier);
     }
 }

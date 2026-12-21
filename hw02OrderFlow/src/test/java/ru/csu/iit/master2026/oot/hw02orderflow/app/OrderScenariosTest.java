@@ -10,8 +10,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvent;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,9 +28,14 @@ class OrderScenariosTest {
 
     private final InMemoryOrderRepository repository = new InMemoryOrderRepository();
     private final RecordingNotifier notifier = new RecordingNotifier();
+    private final OrderEvents events = event -> {
+        if (event instanceof OrderPaid paid) {
+            notifier.orderPaid(paid.order());
+        }
+    };
 
     private final PlaceOrder placeOrder = new PlaceOrder(repository, notifier, TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(repository, notifier);
+    private final PayOrder payOrder = new PayOrder(repository, events);
     private final CancelOrder cancelOrder = new CancelOrder(repository, notifier);
 
     @Test
@@ -59,5 +67,22 @@ class OrderScenariosTest {
 
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+    }
+
+    @Test
+    void оплата_публикует_событие_OrderPaid_без_Spring() {
+        List<OrderEvent> publishedEvents = new ArrayList<>();
+        OrderEvents testEvents = publishedEvents::add;
+        PayOrder testPayOrder = new PayOrder(repository, testEvents);
+
+        Order order = placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
+
+        testPayOrder.pay(order.id(), rubles(64990));
+
+        assertThat(publishedEvents).hasSize(1);
+        assertThat(publishedEvents.get(0))
+                .isInstanceOfSatisfying(OrderPaid.class,
+                        event -> assertThat(event.order()).isSameAs(order));
     }
 }
