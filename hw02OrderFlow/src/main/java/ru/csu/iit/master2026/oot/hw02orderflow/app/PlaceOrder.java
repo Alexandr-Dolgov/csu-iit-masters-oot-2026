@@ -3,32 +3,43 @@ package ru.csu.iit.master2026.oot.hw02orderflow.app;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 
 import java.time.Clock;
-import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Сценарий «оформить заказ». Зависимости приходят снаружи, через конструктор.
- * Часы — тоже зависимость: «сегодня» решает тот, кто собирает приложение. Это шов для тестов.
+ * Проверки — цепочка обязанностей: каждая решает, отклонить, передать дальше или пропустить.
  */
 public final class PlaceOrder {
 
     private final OrderRepository orders;
     private final Notifier notifier;
-    private final Clock clock;
+    private final List<OrderCheck> checks;
 
-    public PlaceOrder(OrderRepository orders, Notifier notifier, Clock clock) {
+    public PlaceOrder(OrderRepository orders, Notifier notifier, List<OrderCheck> checks) {
         this.orders = orders;
         this.notifier = notifier;
-        this.clock = clock;
+        this.checks = List.copyOf(checks);
     }
 
-    /** Одна сигнатура вместо перегрузок: что указать в заказе, решает черновик. */
+    /** Прежний конструктор: цепочка из одной проверки промокода. */
+    public PlaceOrder(OrderRepository orders, Notifier notifier, Clock clock) {
+        this(orders, notifier, List.of(new PromoValidCheck(clock)));
+    }
+
     public Order place(Order.Builder draft) {
         Order order = draft.build(orders.nextId());
-        if (!order.promo().validOn(LocalDate.now(clock))) {
-            throw new IllegalArgumentException("Промокод " + order.promo() + " истёк");
-        }
+        runChecks(order, 0);
         orders.save(order);
         notifier.orderPlaced(order);
         return order;
     }
+
+    private void runChecks(Order order, int index) {
+        if (index >= checks.size()) {
+            return; // цепочка пройдена
+        }
+        OrderCheckChain chain = next -> runChecks(next, index + 1);
+        checks.get(index).check(order, chain);
+    }
 }
+

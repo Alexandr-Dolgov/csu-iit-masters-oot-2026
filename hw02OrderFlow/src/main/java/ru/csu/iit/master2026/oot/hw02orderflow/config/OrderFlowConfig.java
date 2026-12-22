@@ -20,6 +20,14 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryAuditLog;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.MaxTotalCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.PromoValidCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.TrustedCustomerCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
+
+import java.util.List;
+import java.util.Set;
 
 import java.time.Clock;
 
@@ -57,8 +65,16 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
-        return new PlaceOrder(orders, notifier, clock);
+    public List<OrderCheck> orderChecks(Clock clock) {
+        return List.of(
+                new PromoValidCheck(clock),
+                new TrustedCustomerCheck(Set.of()),
+                new MaxTotalCheck(Money.rubles(1_000_000)));
+    }
+
+    @Bean
+    public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, List<OrderCheck> checks) {
+        return new PlaceOrder(orders, notifier, checks);
     }
 
     @Bean
