@@ -74,6 +74,43 @@ class OrdersPipelineTest {
                 "10:00:45 GET /orders/ORD-1 429 req-1");
     }
 
+    @Test
+    void если_AccessLog_после_ApiKey_то_401_не_попадает_в_журнал() throws Exception {
+        SimpleFilterChain chain = new SimpleFilterChain(List.of(
+                new RequestIdFilter(() -> "req-1"),
+                new ApiKeyFilter(Set.of("ключ-1")),
+                new AccessLogFilter(CLOCK, log::add)), servlet);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/orders/ORD-1");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        chain.doFilter(request, response);
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getHeader("X-Request-Id")).isEqualTo("req-1");
+        assertThat(log).isEmpty();
+    }
+
+    @Test
+    void если_RateLimit_перед_ApiKey_то_лимит_считает_запросы_без_ключа() throws Exception {
+        RateLimitFilter rateLimit = new RateLimitFilter(CLOCK, 2);
+        List<Filter> brokenFilters = List.of(rateLimit, new ApiKeyFilter(Set.of("ключ-1")));
+
+        for (int i = 0; i < 2; i++) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            new SimpleFilterChain(brokenFilters, servlet)
+                    .doFilter(new MockHttpServletRequest("GET", "/orders/ORD-1"), response);
+            assertThat(response.getStatus()).isEqualTo(401);
+        }
+
+        MockHttpServletResponse limited = new MockHttpServletResponse();
+        new SimpleFilterChain(brokenFilters, servlet)
+                .doFilter(new MockHttpServletRequest("GET", "/orders/ORD-1"), limited);
+
+        assertThat(limited.getStatus()).isEqualTo(429);
+        assertThat(limited.getContentAsString()).isEmpty();
+        assertThat(limited.getHeader("Retry-After")).isEqualTo("15");
+    }
+
     private SimpleFilterChain chain() {
         return new SimpleFilterChain(filters, servlet);
     }
