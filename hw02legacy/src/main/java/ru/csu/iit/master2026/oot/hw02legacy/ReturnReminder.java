@@ -3,6 +3,7 @@ package ru.csu.iit.master2026.oot.hw02legacy;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.time.Clock;
 
 /**
  * Напоминания о возврате вещей, взятых напрокат. Планировщик запускает {@link #run()} раз в день.
@@ -23,11 +24,28 @@ public class ReturnReminder {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    private final Clock clock;
+    private final RentalSource rentals;
+    private final Mailer mailer;
+
+    public ReturnReminder(Clock clock, RentalSource rentals, Mailer mailer){
+        this.clock = clock;
+        this.rentals = rentals;
+        this.mailer = mailer;
+    }
+
+    public ReturnReminder(){
+        this(
+                Clock.systemDefaultZone(),
+                () -> RentalDatabase.getInstance().findActive(),
+                new SmtpMailer("smtp.rental.example", 25)::send
+        );
+    }
+
     public int run() {
-        LocalDate today = LocalDate.now();
-        SmtpMailer mailer = new SmtpMailer("smtp.rental.example", 25);
+        LocalDate today = LocalDate.now(clock);
         int sent = 0;
-        for (Rental rental : RentalDatabase.getInstance().findActive()) {
+        for (Rental rental : rentals.findActive()) {
             long overdue = ChronoUnit.DAYS.between(rental.due(), today);
             String text;
             if (overdue == -1) {
