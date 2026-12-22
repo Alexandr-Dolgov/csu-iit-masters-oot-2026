@@ -16,8 +16,10 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.LoyaltyPoints;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderShippedNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
@@ -63,13 +65,23 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public OrderShippedNotifier orderShippedNotifier(Notifier notifier) {
+        return new OrderShippedNotifier(notifier);
+    }
+
+    @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock) {
+        return new LoyaltyPoints(clock);
+    }
+
+    @Bean
     public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
         return new PayOrder(orders, events);
     }
 
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean

@@ -20,11 +20,13 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Email;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.LoyaltyPoints;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 
@@ -150,6 +152,33 @@ class OrderFlowConfigTest {
 
             assertThat(output(() -> notifier.orderPlaced(order)))
                     .isEqualTo("[EMAIL anna@example.ru] Анна, заказ ORD-1 принят. Сумма: 350.00 руб.");
+        }
+    }
+
+    @Test
+    void отправка_через_контекст_начисляет_баллы_LoyaltyPoints() {
+        try (var context = new AnnotationConfigApplicationContext(
+                OrderFlowConfig.class, FixedClockConfig.class)) {
+
+            PlaceOrder placeOrder = context.getBean(PlaceOrder.class);
+            PayOrder payOrder = context.getBean(PayOrder.class);
+            ShipOrder shipOrder = context.getBean(ShipOrder.class);
+            LoyaltyPoints points = context.getBean(LoyaltyPoints.class);
+            CustomerId customer = new CustomerId("c-1");
+
+            Order order = placeOrder.place(Order.builder()
+                    .customer(new Customer(customer, "Анна",
+                            new Email("anna@example.ru"), "+79000000001"))
+                    .item("Кружка", 1, rubles(350))
+                    .delivery(new Pickup()));
+
+            payOrder.pay(order.id(), rubles(350));
+            assertThat(points.balance(customer)).isEqualTo(Money.ZERO);
+
+            assertThat(output(() -> shipOrder.ship(order.id())))
+                    .isEqualTo("[EMAIL anna@example.ru] Заказ ORD-1 передан в доставку, срок 0 дн.");
+
+            assertThat(points.balance(customer)).isEqualTo(new Money(350));
         }
     }
 
