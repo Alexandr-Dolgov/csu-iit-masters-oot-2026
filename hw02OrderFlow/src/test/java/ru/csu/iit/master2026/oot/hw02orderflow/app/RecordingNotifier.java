@@ -9,7 +9,7 @@ import java.util.List;
 /** Шпион: ничего не отправляет, запоминает события. Что проверить, решает тест — после действия. */
 public class RecordingNotifier implements Notifier {
 
-    final List<String> events = new ArrayList<>();
+    public final List<String> events = new ArrayList<>();
 
     @Override
     public void orderPlaced(Order order) {
