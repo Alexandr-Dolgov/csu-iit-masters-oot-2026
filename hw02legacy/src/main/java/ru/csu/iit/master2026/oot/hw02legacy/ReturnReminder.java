@@ -1,8 +1,10 @@
 package ru.csu.iit.master2026.oot.hw02legacy;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 
 /**
  * Напоминания о возврате вещей, взятых напрокат. Планировщик запускает {@link #run()} раз в день.
@@ -23,11 +25,28 @@ public class ReturnReminder {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    private final Clock clock;
+    private final RentalSource rentals;
+    private final Mailer mailer;
+
+    /** Прежнее поведение: системные часы, настоящая база и SMTP-почта. */
+    public ReturnReminder() {
+        this(Clock.systemDefaultZone(),
+                RentalDatabase.getInstance()::findActive,
+                new SmtpMailer("smtp.rental.example", 25)::send);
+    }
+
+    /** Шов: зависимости приходят снаружи, поэтому run() можно проверить тестом. */
+    public ReturnReminder(Clock clock, RentalSource rentals, Mailer mailer) {
+        this.clock = Objects.requireNonNull(clock);
+        this.rentals = Objects.requireNonNull(rentals);
+        this.mailer = Objects.requireNonNull(mailer);
+    }
+
     public int run() {
-        LocalDate today = LocalDate.now();
-        SmtpMailer mailer = new SmtpMailer("smtp.rental.example", 25);
+        LocalDate today = LocalDate.now(clock);
         int sent = 0;
-        for (Rental rental : RentalDatabase.getInstance().findActive()) {
+        for (Rental rental : rentals.findActive()) {
             long overdue = ChronoUnit.DAYS.between(rental.due(), today);
             String text;
             if (overdue == -1) {
