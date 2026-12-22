@@ -9,6 +9,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 
 import java.util.List;
 
@@ -24,7 +25,12 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final OrderEvents events = event -> {
+        if (event instanceof OrderPaid paid) {
+            infra.notifier().orderPaid(paid.order());
+        }
+    };
+    private final PayOrder payOrder = new PayOrder(infra.orders(), events);
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
