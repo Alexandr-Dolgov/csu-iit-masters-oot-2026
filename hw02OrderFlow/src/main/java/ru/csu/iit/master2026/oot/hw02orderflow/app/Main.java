@@ -1,5 +1,8 @@
 package ru.csu.iit.master2026.oot.hw02orderflow.app;
 
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.CourierDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
@@ -10,24 +13,27 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Promo;
-import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleInfrastructure;
 
-import java.time.Clock;
 import java.util.List;
 
 import static ru.csu.iit.master2026.oot.hw02orderflow.domain.Money.rubles;
 
-/** Сценарий legacy.Main после рефакторинга. Здесь, и только здесь, собирается приложение. */
+/** Сборка приложения — в OrderFlowConfig; здесь только сценарий демо. */
 public class Main {
 
     public static void main(String[] args) {
-        // Единственное место, где названо конкретное семейство
-        Infrastructure infra = new ConsoleInfrastructure();
-        PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), Clock.systemDefaultZone());
-        PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
-        ShipOrder shipOrder = new ShipOrder(infra.orders(), infra.notifier());
-        SalesReport report = new TextSalesReport(infra.orders());
-        SalesReport csv = new CsvSalesReport(infra.orders());
+        try (AnnotationConfigApplicationContext context =
+                     new AnnotationConfigApplicationContext(OrderFlowConfig.class)) {
+            run(context);
+        }
+    }
+
+    public static void run(ApplicationContext context) {
+        PlaceOrder placeOrder = context.getBean(PlaceOrder.class);
+        PayOrder payOrder = context.getBean(PayOrder.class);
+        ShipOrder shipOrder = context.getBean(ShipOrder.class);
+        TextSalesReport report = context.getBean(TextSalesReport.class);
+        CsvSalesReport csv = context.getBean(CsvSalesReport.class);
 
         Customer anna = new Customer(new CustomerId("c-1"), "Анна",
                 new Email("anna@example.ru"), "+79000000001");
@@ -46,7 +52,6 @@ public class Main {
         payOrder.pay(first.id(), rubles(3490));
         shipOrder.ship(first.id());
 
-        // Тот же заказ со страховкой: 3490 + 3% = 3594.70 — клиент платит ровно столько
         Order second = placeOrder.place(Order.builder()
                 .customer(boris)
                 .items(kettleAndMugs)
@@ -62,7 +67,6 @@ public class Main {
         payOrder.pay(third.id(), rubles(58991));
         shipOrder.ship(third.id());
 
-        // Новое требование логистики: самовывоз, бесплатно, в день заказа
         placeOrder.place(Order.builder()
                 .customer(anna)
                 .items(kettleAndMugs)
