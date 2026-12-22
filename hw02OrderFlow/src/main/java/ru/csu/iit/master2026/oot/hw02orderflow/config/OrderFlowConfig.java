@@ -15,6 +15,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 
+import org.springframework.context.ApplicationEventPublisher;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifierListener;
+
 import java.time.Clock;
 
 @Configuration
@@ -25,8 +30,23 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public CompositeNotifier notifier() {
+        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    }
+
+    @Bean
     public Clock clock() {
         return Clock.systemDefaultZone();
+    }
+
+    @Bean
+    public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
+        return new SpringOrderEvents(publisher);
+    }
+
+    @Bean
+    public OrderPaidNotifierListener orderPaidNotifierListener(Notifier notifier) {
+        return new OrderPaidNotifierListener(notifier);
     }
 
     @Bean
@@ -35,8 +55,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PayOrder payOrder(OrderRepository orders, Notifier notifier) {
-        return new PayOrder(orders, notifier);
+    public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
+        return new PayOrder(orders, events);
     }
 
     @Bean

@@ -17,4 +17,12 @@ final class TestInfrastructure  {
     public Notifier notifier() {
         return notifier;
     }
+    /** Доставка событий без контейнера: OrderPaid уходит в тот же RecordingNotifier. */
+    OrderEvents events() {
+        return event -> {
+            if (event instanceof OrderPaid paid) {
+                notifier.orderPaid(paid.order());
+            }
+        };
+    }
 }
