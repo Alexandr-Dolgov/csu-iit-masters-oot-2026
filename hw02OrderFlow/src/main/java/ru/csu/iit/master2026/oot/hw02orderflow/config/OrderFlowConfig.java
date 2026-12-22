@@ -3,7 +3,6 @@ package ru.csu.iit.master2026.oot.hw02orderflow.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
-import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
@@ -22,6 +21,16 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifierListener;
 
 import java.time.Clock;
 
+import ru.csu.iit.master2026.oot.hw02orderflow.app.BroadcastNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.MaxTotalCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.PromoValidCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.TrustedCustomerCheck;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
+
+import java.util.List;
+import java.util.Set;
+
 @Configuration
 public class OrderFlowConfig {
     @Bean
@@ -30,8 +39,10 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public CompositeNotifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public BroadcastNotifier notifier(Clock clock) {
+        return new BroadcastNotifier(
+                List.of(new RefundNotifier(), new ConsoleNotifier()),
+                clock);
     }
 
     @Bean
@@ -51,7 +62,11 @@ public class OrderFlowConfig {
 
     @Bean
     public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
-        return new PlaceOrder(orders, notifier, clock);
+        List<OrderCheck> checks = List.of(
+                new PromoValidCheck(clock),
+                new TrustedCustomerCheck(Set.of()),
+                new MaxTotalCheck(Money.rubles(1_000_000)));
+        return new PlaceOrder(orders, notifier, checks);
     }
 
     @Bean
