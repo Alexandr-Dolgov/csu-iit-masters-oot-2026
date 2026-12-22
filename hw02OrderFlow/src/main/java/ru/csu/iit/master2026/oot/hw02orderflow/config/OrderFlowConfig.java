@@ -9,6 +9,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.*;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
+import java.util.List;
 
 @Configuration
 public class OrderFlowConfig {
@@ -19,10 +20,13 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(
-                new RefundNotifier(),
-                new ConsoleNotifier()
+    public Notifier notifier(Clock clock) {
+        return new BroadcastNotifier(
+                List.of(
+                    new RefundNotifier(),
+                    new ConsoleNotifier()
+                ),
+                clock
         );
     }
 
@@ -46,8 +50,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean
@@ -73,5 +77,15 @@ public class OrderFlowConfig {
     @Bean
     public OrderPaidListener orderPaidListener(Notifier notifier) {
         return new OrderPaidListener(notifier);
+    }
+
+    @Bean
+    public OrderShippedListener orderShippedListener(Notifier notifier){
+        return new OrderShippedListener(notifier);
+    }
+
+    @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock){
+        return new LoyaltyPoints(clock);
     }
 }

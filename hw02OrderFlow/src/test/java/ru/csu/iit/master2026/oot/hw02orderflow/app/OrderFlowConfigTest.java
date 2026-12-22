@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.LoyaltyPoints;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,6 +29,58 @@ public class OrderFlowConfigTest {
                     Instant.parse("2026-12-10T05:00:00Z"),
                     ZoneOffset.ofHours(5)
             );
+        }
+    }
+
+    @Configuration
+    static class RecordingNotifierConfig{
+        @Bean
+        @Primary
+        RecordingNotifier recordingNotifier(){
+            return new RecordingNotifier();
+        }
+    }
+
+    @Test
+    void отгрузкаПубликуетСобытиеИВызываетПодписчиков() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.register(
+                    OrderFlowConfig.class,
+                    FixedClockConfig.class,
+                    RecordingNotifierConfig.class
+            );
+            context.refresh();
+
+            Customer customer = new Customer(
+                    new CustomerId("c-1"),
+                    "Анна",
+                    new Email("anna@example.ru"),
+                    "+79000000001"
+            );
+
+            Order order = context.getBean(PlaceOrder.class).place(
+                    Order.builder()
+                            .customer(customer)
+                            .item("Товар", 1, Money.rubles(1000))
+                            .delivery(new CourierDelivery())
+            );
+
+            context.getBean(PayOrder.class).pay(order.id(), order.total());
+            context.getBean(ShipOrder.class).ship(order.id());
+
+            RecordingNotifier notifier =
+                    context.getBean(RecordingNotifier.class);
+
+            assertThat(notifier.events).containsExactly(
+                    "placed " + order.id(),
+                    "paid " + order.id(),
+                    "shipped " + order.id()
+            );
+
+            assertThat(order.status()).isEqualTo(OrderStatus.SHIPPED);
+
+            assertThat(context.getBean(LoyaltyPoints.class).balance(customer.id()))
+                    .isEqualTo(order.total().percent(1));
         }
     }
 
