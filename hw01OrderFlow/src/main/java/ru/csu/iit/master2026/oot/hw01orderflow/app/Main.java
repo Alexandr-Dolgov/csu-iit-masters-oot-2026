@@ -1,15 +1,6 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CourierDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Customer;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
@@ -42,8 +33,8 @@ public class Main {
         Order first = placeOrder.place(Order.builder()
                 .customer(anna)
                 .items(kettleAndMugs)
-                .delivery(new CourierDelivery()));
-        payOrder.pay(first.id(), rubles(3490));
+                .delivery(new SameDayDelivery()));
+        payOrder.pay(first.id(), rubles(4090));
         shipOrder.ship(first.id());
 
         // Тот же заказ со страховкой: 3490 + 3% = 3594.70 — клиент платит ровно столько
