@@ -11,4 +11,12 @@ public interface DeliveryTariff {
     Money cost(Money goods);
 
     int days();
+
+    default boolean isExpress() {
+        return false;
+    }
+
+    default String arrivalPromise() {
+        return "";
+    }
 }

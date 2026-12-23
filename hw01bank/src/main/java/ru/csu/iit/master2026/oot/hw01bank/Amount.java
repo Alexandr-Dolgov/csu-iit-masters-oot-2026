@@ -1,44 +1,41 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/**
- * Сумма операции в рублях, хранится в копейках.
- *
- * <p>Значимый объект: неизменяемый, равенство по значению, отрицательной суммы не бывает.
- * Класс можно превратить в запись — сигнатуры ниже при этом должны остаться.
- */
-public final class Amount {
+import java.util.Locale;
+
+/** Неотрицательная сумма в копейках. */
+public record Amount(long kopecks) {
 
     public static final Amount ZERO = new Amount(0);
+    private static final long KOPECKS_IN_RUBLE = 100;
 
     /** @throws IllegalArgumentException если {@code kopecks < 0} */
-    public Amount(long kopecks) {
-        throw new UnsupportedOperationException("TODO");
+    public Amount {
+        if (kopecks < 0) {
+            throw new IllegalArgumentException("Сумма не может быть отрицательной");
+        }
     }
 
     public static Amount rubles(long rubles) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    public long kopecks() {
-        throw new UnsupportedOperationException("TODO");
+        return new Amount(Math.multiplyExact(rubles, KOPECKS_IN_RUBLE));
     }
 
     public Amount plus(Amount other) {
-        throw new UnsupportedOperationException("TODO");
+        return new Amount(Math.addExact(kopecks, other.kopecks));
     }
 
     /** @throws IllegalArgumentException если результат меньше нуля */
     public Amount minus(Amount other) {
-        throw new UnsupportedOperationException("TODO");
+        return new Amount(kopecks - other.kopecks);
     }
 
     public boolean isAtLeast(Amount other) {
-        throw new UnsupportedOperationException("TODO");
+        return kopecks >= other.kopecks;
     }
 
     /** Например, {@code 1234.05 руб.} */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException("TODO");
+        return String.format(Locale.ROOT, "%d.%02d руб.",
+                kopecks / KOPECKS_IN_RUBLE, kopecks % KOPECKS_IN_RUBLE);
     }
 }
