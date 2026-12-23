@@ -10,6 +10,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,7 +25,13 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final List<OrderEvent> events = new ArrayList<>();
+    private final PayOrder payOrder = new PayOrder(infra.orders(), event -> {
+        events.add(event);
+        if (event instanceof OrderPaid paid) {
+            infra.notifier.orderPaid(paid.order());
+        }
+    });
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
@@ -44,6 +51,18 @@ class OrderScenariosTest {
         assertThatThrownBy(() -> payOrder.pay(order.id(), rubles(1)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+        assertThat(events).isEmpty();
+    }
+
+    @Test
+    void успешная_оплата_публикует_одно_событие() {
+        Order order = placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
+
+        payOrder.pay(order.id(), order.total());
+
+        assertThat(order.status()).isEqualTo(OrderStatus.PAID);
+        assertThat(events).containsExactly(new OrderPaid(order));
     }
 
     @Test
