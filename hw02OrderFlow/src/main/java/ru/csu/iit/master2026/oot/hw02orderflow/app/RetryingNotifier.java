@@ -13,7 +13,7 @@ public final class RetryingNotifier implements Notifier {
     public RetryingNotifier(Notifier inner, int maxAttempts) {
         this.inner = Objects.requireNonNull(inner);
         if (maxAttempts < 1) {
-            throw new IllegalStateException("Количество попыток должно быть не меньше 1");
+            throw new IllegalArgumentException("Количество попыток должно быть не меньше 1");
         }
         this.maxAttempts = maxAttempts;
     }

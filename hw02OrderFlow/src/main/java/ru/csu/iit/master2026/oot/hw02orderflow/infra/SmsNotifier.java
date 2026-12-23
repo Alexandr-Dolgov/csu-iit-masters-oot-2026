@@ -10,10 +10,10 @@ import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsMessage;
 
 public final class SmsNotifier implements Notifier {
 
-    private final SmsGatewayClient client;
+    private final SmsGatewayClient gateway;
 
-    public SmsNotifier(SmsGatewayClient client) {
-        this.client = client;
+    public SmsNotifier(SmsGatewayClient gateway) {
+        this.gateway = gateway;
     }
 
     @Override
@@ -42,7 +42,7 @@ public final class SmsNotifier implements Notifier {
         String phone = formatPhone(order.customer().phone());
 
         try {
-            client.submit(new SmsMessage(phone, body));
+            gateway.submit(new SmsMessage(phone, body));
         } catch (GatewayTimeoutException e) {
             throw new NotificationFailedException("Не удалось отправить SMS", e);
         }
