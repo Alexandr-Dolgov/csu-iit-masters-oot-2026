@@ -15,4 +15,13 @@ final class TestInfrastructure {
     public Notifier notifier() {
         return notifier;
     }
+
+    /** События без контейнера: доставляет лямбда, подписчик один — уведомления. */
+    public OrderEvents events() {
+        return event -> {
+            if (event instanceof OrderPaid paid) {
+                notifier.orderPaid(paid.order());
+            }
+        };
+    }
 }
