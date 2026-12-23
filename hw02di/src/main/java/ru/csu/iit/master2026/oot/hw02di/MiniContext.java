@@ -2,9 +2,12 @@ package ru.csu.iit.master2026.oot.hw02di;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Свой маленький Spring: контейнер, который читает классы конфигурации с методами {@link Bean}.
@@ -42,6 +45,7 @@ public final class MiniContext {
         for (Class<?> config : configs) {
             register(config);
         }
+        checkDependencies();
         for (BeanDefinition definition : definitions) {
             if (!definition.prototype()) {
                 getOrCreate(definition);
@@ -70,6 +74,10 @@ public final class MiniContext {
      * {@code Нет бина типа <Тип>}; больше одного — {@link IllegalStateException}, в тексте имена всех кандидатов.
      */
     public <T> T getBean(Class<T> type) {
+        return type.cast(getOrCreate(findDefinition(type)));
+    }
+
+    private BeanDefinition findDefinition(Class<?> type) {
         List<BeanDefinition> candidates = definitions.stream()
                 .filter(definition -> type.isAssignableFrom(definition.type()))
                 .toList();
@@ -80,7 +88,38 @@ public final class MiniContext {
             List<String> names = candidates.stream().map(BeanDefinition::name).toList();
             throw new IllegalStateException("Несколько бинов типа " + type.getSimpleName() + ": " + names);
         }
-        return type.cast(getOrCreate(candidates.getFirst()));
+        return candidates.getFirst();
+    }
+
+    private void checkDependencies() {
+        List<BeanDefinition> roots = definitions.stream()
+                .sorted(Comparator.comparing(BeanDefinition::name))
+                .toList();
+        Set<BeanDefinition> checked = new HashSet<>();
+        List<BeanDefinition> path = new ArrayList<>();
+        for (BeanDefinition definition : roots) {
+            checkDependencies(definition, path, checked);
+        }
+    }
+
+    private void checkDependencies(BeanDefinition definition, List<BeanDefinition> path,
+                                   Set<BeanDefinition> checked) {
+        if (checked.contains(definition)) {
+            return;
+        }
+        int start = path.indexOf(definition);
+        path.add(definition);
+        if (start >= 0) {
+            List<String> cycle = path.subList(start, path.size()).stream()
+                    .map(BeanDefinition::name)
+                    .toList();
+            throw new IllegalStateException("Цикл зависимостей: " + String.join(" → ", cycle));
+        }
+        for (Class<?> type : definition.method().getParameterTypes()) {
+            checkDependencies(findDefinition(type), path, checked);
+        }
+        path.removeLast();
+        checked.add(definition);
     }
 
     private Object getOrCreate(BeanDefinition definition) {
