@@ -4,9 +4,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.Accounting;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryAuditLog;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderCancelledListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
@@ -51,6 +53,16 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public Accounting accounting(Clock clock) {
+        return new Accounting(clock);
+    }
+
+    @Bean
+    public OrderCancelledListener orderCancelledListener(Notifier notifier) {
+        return new OrderCancelledListener(notifier);
+    }
+
+    @Bean
     public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
         return new PayOrder(orders, events);
     }
@@ -61,8 +73,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public CancelOrder cancelOrder(OrderRepository orders, Notifier notifier) {
-        return new CancelOrder(orders, notifier);
+    public CancelOrder cancelOrder(OrderRepository orders, OrderEvents events) {
+        return new CancelOrder(orders, events);
     }
 
     @Bean
