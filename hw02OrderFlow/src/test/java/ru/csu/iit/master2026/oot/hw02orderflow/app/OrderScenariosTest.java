@@ -25,9 +25,10 @@ class OrderScenariosTest {
 
     private final OrderRepository orders = new InMemoryOrderRepository();
     private final RecordingNotifier notifier = new RecordingNotifier();
+    private final RecordingOrderEvents events = new RecordingOrderEvents();
 
     private final PlaceOrder placeOrder = new PlaceOrder(orders, notifier, TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(orders, notifier);
+    private final PayOrder payOrder = new PayOrder(orders, events);
     private final CancelOrder cancelOrder = new CancelOrder(orders, notifier);
 
     @Test
@@ -47,6 +48,7 @@ class OrderScenariosTest {
         assertThatThrownBy(() -> payOrder.pay(order.id(), rubles(1)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+        assertThat(events.events).isEmpty();
     }
 
     @Test
@@ -58,6 +60,7 @@ class OrderScenariosTest {
         cancelOrder.cancel(order.id());
 
         assertThat(notifier.events).containsExactly(
-                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+                "placed ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+        assertThat(events.events).containsExactly("paid ORD-1");
     }
 }
