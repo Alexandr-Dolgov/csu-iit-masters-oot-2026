@@ -127,6 +127,35 @@ class OrderTest {
     }
 
     @Test
+    void отправленный_заказ_получается() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        order.pay();
+        order.ship();
+        order.deliver();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.DELIVERED);
+    }
+
+    @Test
+    void полученный_заказ_оплачен() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        order.pay();
+        order.ship();
+        order.deliver();
+
+        assertThat(order.status().paid()).isEqualTo(true);
+    }
+
+    @Test
+    void неоплаченнызаказ_получить_нельзя_и_статус_не_меняется() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+
+        assertThatThrownBy(order::deliver)
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+    }
+
+    @Test
     void неоплаченный_заказ_отправить_нельзя() {
         var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
 

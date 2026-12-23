@@ -50,4 +50,27 @@ class SalesReportTest {
                 TOTAL;2;6549000
                 """);
     }
+
+    @Test
+    void пустое_хранилище_markdown() {
+        var emptyRepository = new InMemoryOrderRepository();
+        assertThat(new MarkdownSalesReport(emptyRepository).render()).isEqualTo("""
+                | id | status | total |
+                |---|---|---|
+                
+                Заказов: 0, экспресс: 0, выручка: 0.00 руб., крупнейший: —
+                """);
+    }
+
+    @Test
+    void один_скелет_markdown() {
+        assertThat(new MarkdownSalesReport(repository).render()).isEqualTo("""
+                | id | status | total |
+                |---|---|---|
+                | ORD-1 | PAID | 65490.00 руб. |
+                | ORD-2 | NEW | 650.00 руб. |
+                
+                Заказов: 2, экспресс: 1, выручка: 65490.00 руб., крупнейший: ORD-1
+                """);
+    }
 }

@@ -1,11 +1,15 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
+import java.util.ArrayList;
+
 /** Журнал операций: выполняет команды и отменяет последнюю выполненную. */
 public final class Ledger {
+    private final ArrayList<Command> commands = new ArrayList<>();
 
     /** Выполняет команду и запоминает её. Если команда бросила исключение — она не запоминается. */
     public void run(Command command) {
-        throw new UnsupportedOperationException("TODO");
+        command.execute();
+        commands.addLast(command);
     }
 
     /**
@@ -15,11 +19,16 @@ public final class Ledger {
      * @throws IllegalStateException если отменять нечего
      */
     public void undoLast() {
-        throw new UnsupportedOperationException("TODO");
+        if (commands.isEmpty()){
+            throw new IllegalStateException("Отменять нечего");
+        }
+        Command command = commands.getLast();
+        command.undo();
+        commands.removeLast();
     }
 
     /** Сколько команд можно отменить. */
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return commands.size();
     }
 }

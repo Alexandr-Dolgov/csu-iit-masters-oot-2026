@@ -116,6 +116,10 @@ public final class Order implements Iterable<OrderItem> {
         status = status.ship();
     }
 
+    public void deliver() {
+        status = status.deliver();
+    }
+
     public void cancel() {
         status = status.cancel();
     }

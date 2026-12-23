@@ -28,6 +28,8 @@ public class Main {
         ShipOrder shipOrder = new ShipOrder(orders, notifier);
         SalesReport report = new TextSalesReport(orders);
         SalesReport csv = new CsvSalesReport(orders);
+        SalesReport markdown = new MarkdownSalesReport(orders);
+        System.out.print(markdown.render());
 
         Customer anna = new Customer(new CustomerId("c-1"), "Анна",
                 new Email("anna@example.ru"), "+79000000001");
@@ -71,5 +73,6 @@ public class Main {
         System.out.println(report.render());
         System.out.println();
         System.out.print(csv.render());
+        System.out.print(markdown.render());
     }
 }
