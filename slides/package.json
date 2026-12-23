@@ -17,7 +17,10 @@
     "export:class04": "slidev export class04.md",
     "dev:class06": "slidev class06.md",
     "build:class06": "slidev build class06.md --out dist-class06",
-    "export:class06": "slidev export class06.md"
+    "export:class06": "slidev export class06.md",
+    "dev:class07": "slidev class07.md",
+    "build:class07": "slidev build class07.md --out dist-class07",
+    "export:class07": "slidev export class07.md"
   },
   "devDependencies": {
     "@slidev/cli": "^53.0.0",
