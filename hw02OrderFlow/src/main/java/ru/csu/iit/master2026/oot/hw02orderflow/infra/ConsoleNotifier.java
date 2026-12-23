@@ -10,30 +10,40 @@ public final class ConsoleNotifier implements Notifier {
 
     private static final Money SMS_FROM = Money.rubles(10_000);
 
+    private final Phrases phrases;
+    private final MoneyFormat moneyFormat;
+
+    public ConsoleNotifier() {
+        this(new RuTemplates());
+    }
+
+    public ConsoleNotifier(MessageTemplates templates) {
+        phrases = templates.phrases();
+        moneyFormat = templates.moneyFormat();
+    }
+
     @Override
     public void orderPlaced(Order order) {
-        String text = order.customer().name() + ", заказ " + order.id()
-                + " принят. Сумма: " + order.total();
+        String text = phrases.placed(order.customer().name(), order.id(), moneyFormat.format(order.total()));
         if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
+            text += phrases.express();
         }
         smsOrEmail(order, text);
     }
 
     @Override
     public void orderPaid(Order order) {
-        email(order, "Заказ " + order.id() + " оплачен");
+        email(order, phrases.paid(order.id()));
     }
 
     @Override
     public void orderShipped(Order order) {
-        smsOrEmail(order, "Заказ " + order.id() + " передан в доставку, срок "
-                + order.delivery().days() + " дн.");
+        smsOrEmail(order, phrases.shipped(order.id(), order.delivery().days()));
     }
 
     @Override
     public void orderCancelled(Order order, Money refund) {
-        email(order, "Заказ " + order.id() + " отменён");
+        email(order, phrases.cancelled(order.id()));
     }
 
     private void smsOrEmail(Order order, String text) {

@@ -11,6 +11,8 @@ import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsMessage;
 public final class SmsNotifier implements Notifier {
 
     private final SmsGatewayClient gateway;
+    private final MessageTemplates templates = new RuTemplates();
+    private final Phrases phrases = templates.phrases();
 
     public SmsNotifier(SmsGatewayClient gateway) {
         this.gateway = gateway;
@@ -18,22 +20,22 @@ public final class SmsNotifier implements Notifier {
 
     @Override
     public void orderPlaced(Order order) {
-        send(order, order.customer().name() + ", заказ " + order.id() + " принят. Сумма: " + order.total());
+        send(order, phrases.placed(order.customer().name(), order.id(), templates.moneyFormat().format(order.total())));
     }
 
     @Override
     public void orderPaid(Order order) {
-        send(order, "Заказ " + order.id() + " оплачен");
+        send(order, phrases.paid(order.id()));
     }
 
     @Override
     public void orderShipped(Order order) {
-        send(order, "Заказ " + order.id() + " передан в доставку, срок " + order.delivery().days() + " дн.");
+        send(order, phrases.shipped(order.id(), order.delivery().days()));
     }
 
     @Override
     public void orderCancelled(Order order, Money refund) {
-        send(order, "Заказ " + order.id() + " отменён");
+        send(order, phrases.cancelled(order.id()));
     }
 
     private void send(Order order, String text) {

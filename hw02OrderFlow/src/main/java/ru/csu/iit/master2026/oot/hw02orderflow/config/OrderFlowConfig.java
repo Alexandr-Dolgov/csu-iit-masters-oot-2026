@@ -9,6 +9,8 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 
 import java.time.Clock;
 
@@ -21,8 +23,13 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public MessageTemplates templates() {
+        return new RuTemplates();
+    }
+
+    @Bean
+    public Notifier notifier(MessageTemplates templates) {
+        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier(templates));
     }
 
     @Bean
