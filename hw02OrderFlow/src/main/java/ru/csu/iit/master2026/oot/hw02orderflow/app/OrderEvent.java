@@ -1,0 +1,7 @@
+package ru.csu.iit.master2026.oot.hw02orderflow.app;
+
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
+
+public sealed interface OrderEvent permits OrderPaid {
+    Order order();
+}
