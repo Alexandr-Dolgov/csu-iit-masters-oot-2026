@@ -12,7 +12,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.MessageTemplates;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RuTemplates;
 
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
+
 import java.time.Clock;
+import java.util.List;
+import java.util.Set;
 
 @Configuration
 public class OrderFlowConfig {
@@ -39,7 +43,10 @@ public class OrderFlowConfig {
 
     @Bean
     public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
-        return new PlaceOrder(orders, notifier, clock);
+        return new PlaceOrder(orders, notifier, List.of(
+                new PromoValidCheck(clock),
+                new TrustedCustomerCheck(Set.of()),
+                new MaxTotalCheck(Money.rubles(1_000_000))));
     }
 
     @Bean
