@@ -6,13 +6,23 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="class01OrderFlow" />
         <module name="hw01bank" />
         <module name="class03OrderFlow" />
+        <module name="class04OrderFlow" />
+        <module name="hw02di" />
+        <module name="class02base" />
+        <module name="class04base" />
+        <module name="class06base" />
+        <module name="class01OrderFlow" />
+        <module name="class07OrderFlow" />
+        <module name="hw02web" />
+        <module name="hw02OrderFlow" />
         <module name="class02OrderFlow" />
         <module name="class03base" />
+        <module name="hw02legacy" />
+        <module name="class07base" />
         <module name="class01base" />
-        <module name="class02base" />
+        <module name="class06OrderFlow" />
         <module name="hw01OrderFlow" />
       </profile>
     </annotationProcessing>
