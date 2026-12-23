@@ -3,7 +3,7 @@ package ru.csu.iit.master2026.oot.hw02legacy;
 import java.util.List;
 
 /** База проката. Одиночка: «так исторически сложилось». Без настоящей базы бросает исключение. */
-public final class RentalDatabase {
+public final class RentalDatabase implements RentalSource {
 
     private static final RentalDatabase INSTANCE = new RentalDatabase("rental-db:5432");
 
@@ -18,6 +18,7 @@ public final class RentalDatabase {
     }
 
     /** Вещи, которые ещё не вернули. */
+    @Override
     public List<Rental> findActive() {
         throw new IllegalStateException("Нет подключения к базе " + address);
     }
