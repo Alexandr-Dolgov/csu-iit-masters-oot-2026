@@ -24,7 +24,11 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final PayOrder payOrder = new PayOrder(infra.orders(), event -> {
+        if (event instanceof OrderPaid paid) {
+            infra.notifier.orderPaid(paid.order());
+        }
+    });
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
@@ -44,6 +48,7 @@ class OrderScenariosTest {
         assertThatThrownBy(() -> payOrder.pay(order.id(), rubles(1)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+        assertThat(infra.notifier.events).containsExactly("placed ORD-1");
     }
 
     @Test
