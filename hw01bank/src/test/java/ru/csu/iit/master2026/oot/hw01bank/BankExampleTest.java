@@ -1,13 +1,10 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Примеры, с которых можно начать. Уберите {@code @Disabled}, когда появится реализация, и допишите свои тесты. */
-@Disabled("Снимите, когда реализуете Amount, Account, команды и Ledger")
 class BankExampleTest {
 
     private final Account anna = Account.debit(new AccountId("40817-001"));
@@ -41,5 +38,35 @@ class BankExampleTest {
 
         assertThat(boris.balance()).isEqualTo(-100_000);
         assertThat(boris.available()).isEqualTo(Amount.ZERO);
+    }
+
+    // my tests
+
+    @Test
+    void нельзя_создать_отрицательную_сумму() {
+        assertThatThrownBy(() -> new Amount(-1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void переполнение_сохраняет_деньги() {
+        Amount oneKopeck = new Amount(1);
+        new Deposit(anna, oneKopeck).execute();
+        new Deposit(boris, new Amount(Long.MAX_VALUE)).execute();
+
+        Transfer transfer = new Transfer(anna, boris, oneKopeck);
+
+        assertThatThrownBy(transfer::execute)
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(anna.balance()).isEqualTo(oneKopeck.kopecks());
+        assertThat(boris.balance()).isEqualTo(Long.MAX_VALUE);
+    }
+
+    @Test
+    void перевод_на_тот_же_номер_запрещёны() {
+        Account anotherAnna = Account.debit(anna.id());
+
+        assertThatThrownBy(() -> new Transfer(anna, anotherAnna, Amount.rubles(1)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
