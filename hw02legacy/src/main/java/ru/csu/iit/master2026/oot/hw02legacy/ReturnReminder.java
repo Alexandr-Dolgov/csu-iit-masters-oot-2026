@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 /**
  * Напоминания о возврате вещей, взятых напрокат. Планировщик запускает {@link #run()} раз в день.
@@ -45,25 +46,31 @@ public class ReturnReminder {
         LocalDate today = LocalDate.now(clock);
         int sent = 0;
         for (Rental rental : rentals.findActive()) {
-            long overdue = ChronoUnit.DAYS.between(rental.due(), today);
-            String text;
-            if (overdue == -1) {
-                text = "Завтра последний день: верните «" + rental.item() + "» до " + rental.due().format(DATE) + ".";
-            } else if (overdue == 0) {
-                text = "Сегодня последний день: верните «" + rental.item() + "».";
-            } else if (overdue > 0) {
-                long fine = Math.min(rental.dailyFineKopecks() * overdue, rental.depositKopecks());
-                text = "Просрочка " + overdue + " дн. по «" + rental.item() + "»: штраф "
-                        + "%d.%02d руб.".formatted(fine / 100, fine % 100);
-                if (fine == rental.depositKopecks()) {
-                    text += " Залог удержан полностью.";
-                }
-            } else {
-                continue;
+            Optional<String> text = reminder(rental, today);
+            if (text.isPresent()) {
+                mailer.send(rental.email(), text.get());
+                sent++;
             }
-            mailer.send(rental.email(), text);
-            sent++;
         }
         return sent;
+    }
+
+    /** Текст письма; пусто, если до срока больше дня и писать рано. */
+    private static Optional<String> reminder(Rental rental, LocalDate today) {
+        long overdue = ChronoUnit.DAYS.between(rental.due(), today);
+        if (overdue < -1) {
+            return Optional.empty();
+        }
+        if (overdue == -1) {
+            return Optional.of("Завтра последний день: верните «" + rental.item() + "» до "
+                    + rental.due().format(DATE) + ".");
+        }
+        if (overdue == 0) {
+            return Optional.of("Сегодня последний день: верните «" + rental.item() + "».");
+        }
+        long fine = Math.min(rental.dailyFineKopecks() * overdue, rental.depositKopecks());
+        String text = "Просрочка " + overdue + " дн. по «" + rental.item() + "»: штраф "
+                + "%d.%02d руб.".formatted(fine / 100, fine % 100);
+        return Optional.of(fine == rental.depositKopecks() ? text + " Залог удержан полностью." : text);
     }
 }
