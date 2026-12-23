@@ -4,15 +4,15 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 
-/** Сценарий «оплатить заказ»: клиент платит ровно сумму заказа. */
+/** Сценарий «оплатить заказ»: клиент платит ровно сумму заказа. Об оплате сообщает событием. */
 public final class PayOrder {
 
     private final OrderRepository orders;
-    private final Notifier notifier;
+    private final OrderEvents events;
 
-    public PayOrder(OrderRepository orders, Notifier notifier) {
+    public PayOrder(OrderRepository orders, OrderEvents events) {
         this.orders = orders;
-        this.notifier = notifier;
+        this.events = events;
     }
 
     public void pay(OrderId id, Money amount) {
@@ -24,6 +24,6 @@ public final class PayOrder {
         }
         order.pay();
         orders.save(order);
-        notifier.orderPaid(order);
+        events.publish(new OrderPaid(order));
     }
 }
