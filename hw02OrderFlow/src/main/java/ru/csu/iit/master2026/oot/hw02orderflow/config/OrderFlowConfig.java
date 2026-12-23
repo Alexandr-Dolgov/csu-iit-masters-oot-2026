@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidListener;
@@ -13,6 +14,8 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
+import java.util.Set;
 
 @Configuration
 public class OrderFlowConfig {
@@ -40,7 +43,11 @@ public class OrderFlowConfig {
 
     @Bean
     public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
-        return new PlaceOrder(orders, notifier, clock);
+        List<OrderCheck> checks = List.of(
+                new PromoValidCheck(clock),
+                new TrustedCustomerCheck(Set.of()),
+                new MaxTotalCheck(Money.rubles(1_000_000)));
+        return new PlaceOrder(orders, notifier, checks);
     }
 
     @Bean
