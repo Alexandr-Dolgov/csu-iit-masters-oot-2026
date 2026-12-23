@@ -120,6 +120,14 @@ public final class Order implements Iterable<OrderItem> {
         status = status.cancel();
     }
 
+    public void hold() {
+        status = status.hold();
+    }
+
+    public void resume() {
+        status = status.resume();
+    }
+
     public OrderId id() {
         return id;
     }

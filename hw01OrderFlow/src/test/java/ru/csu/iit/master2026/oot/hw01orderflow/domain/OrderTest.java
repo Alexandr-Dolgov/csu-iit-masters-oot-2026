@@ -170,4 +170,100 @@ class OrderTest {
 
         assertThat(a).isEqualTo(b);
     }
+
+    @Test
+    void новый_заказ_приостанавливается_и_возвращается_в_NEW() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+
+        order.hold();
+
+        assertThat(String.valueOf(order.status())).isEqualTo("ON_HOLD");
+        assertThat(order.status().paid()).isFalse();
+
+        order.resume();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+    }
+
+    @Test
+    void оплаченный_заказ_приостанавливается_остаётся_оплаченным_и_возвращается_в_PAID() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        order.pay();
+
+        order.hold();
+
+        assertThat(String.valueOf(order.status())).isEqualTo("ON_HOLD");
+        assertThat(order.status().paid()).isTrue();
+
+        order.resume();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.PAID);
+        order.ship();
+        assertThat(order.status()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    void в_ON_HOLD_нельзя_оплатить_отправить_или_приостановить_повторно() {
+        var fromNew = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        fromNew.hold();
+
+        assertThatThrownBy(fromNew::pay).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromNew.status())).isEqualTo("ON_HOLD");
+        assertThatThrownBy(fromNew::ship).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromNew.status())).isEqualTo("ON_HOLD");
+        assertThatThrownBy(fromNew::hold).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromNew.status())).isEqualTo("ON_HOLD");
+
+        var fromPaid = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        fromPaid.pay();
+        fromPaid.hold();
+
+        assertThatThrownBy(fromPaid::pay).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromPaid.status())).isEqualTo("ON_HOLD");
+        assertThatThrownBy(fromPaid::ship).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromPaid.status())).isEqualTo("ON_HOLD");
+        assertThatThrownBy(fromPaid::hold).isInstanceOf(IllegalStateException.class);
+        assertThat(String.valueOf(fromPaid.status())).isEqualTo("ON_HOLD");
+    }
+
+    @Test
+    void запрещённые_hold_и_resume_бросают_исключение_и_не_меняют_статус() {
+        var newOrder = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        assertThatThrownBy(newOrder::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(newOrder.status()).isEqualTo(OrderStatus.NEW);
+
+        var paidOrder = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        paidOrder.pay();
+        assertThatThrownBy(paidOrder::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(paidOrder.status()).isEqualTo(OrderStatus.PAID);
+
+        var shippedOrder = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        shippedOrder.pay();
+        shippedOrder.ship();
+        assertThatThrownBy(shippedOrder::hold).isInstanceOf(IllegalStateException.class);
+        assertThat(shippedOrder.status()).isEqualTo(OrderStatus.SHIPPED);
+        assertThatThrownBy(shippedOrder::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(shippedOrder.status()).isEqualTo(OrderStatus.SHIPPED);
+
+        var cancelledOrder = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        cancelledOrder.cancel();
+        assertThatThrownBy(cancelledOrder::hold).isInstanceOf(IllegalStateException.class);
+        assertThat(cancelledOrder.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThatThrownBy(cancelledOrder::resume).isInstanceOf(IllegalStateException.class);
+        assertThat(cancelledOrder.status()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
+    void приостановленный_заказ_можно_отменить() {
+        var fromNew = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        fromNew.hold();
+        fromNew.cancel();
+        assertThat(fromNew.status()).isEqualTo(OrderStatus.CANCELLED);
+
+        var fromPaid = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        fromPaid.pay();
+        fromPaid.hold();
+        fromPaid.cancel();
+        assertThat(fromPaid.status()).isEqualTo(OrderStatus.CANCELLED);
+    }
 }
