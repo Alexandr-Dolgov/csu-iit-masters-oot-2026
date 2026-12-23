@@ -12,6 +12,7 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ public class Main {
         ShipOrder shipOrder = new ShipOrder(orders, notifier);
         SalesReport report = new TextSalesReport(orders);
         SalesReport csv = new CsvSalesReport(orders);
+        SalesReport json = new JsonSalesReport(orders);
 
         Customer anna = new Customer(new CustomerId("c-1"), "Анна",
                 new Email("anna@example.ru"), "+79000000001");
@@ -67,9 +69,15 @@ public class Main {
                 .customer(anna)
                 .items(kettleAndMugs)
                 .delivery(new Pickup()));
+        placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Товар", 1, rubles(350))
+                .delivery(new SameDayDelivery()));
 
         System.out.println(report.render());
         System.out.println();
         System.out.print(csv.render());
+        System.out.println();
+        System.out.print(json.render());
     }
 }

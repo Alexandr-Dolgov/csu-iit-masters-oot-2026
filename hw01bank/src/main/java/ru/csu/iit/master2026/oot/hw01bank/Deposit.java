@@ -1,19 +1,24 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/** Пополнение счёта. Отмена снимает те же деньги — если они ещё на счёте. */
+import java.util.Objects;
+
 public final class Deposit implements Command {
 
+    private final Account account;
+    private final Amount amount;
+
     public Deposit(Account account, Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        this.account = Objects.requireNonNull(account);
+        this.amount = Objects.requireNonNull(amount);
     }
 
     @Override
     public void execute() {
-        throw new UnsupportedOperationException("TODO");
+        account.deposit(amount);
     }
 
     @Override
     public void undo() {
-        throw new UnsupportedOperationException("TODO");
+        account.withdraw(amount);
     }
 }
