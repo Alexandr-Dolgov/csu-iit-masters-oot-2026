@@ -1,6 +1,9 @@
 package ru.csu.iit.master2026.oot.hw02orderflow.config;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.PaymentListener;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
@@ -33,8 +36,18 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PayOrder payOrder(OrderRepository orders, Notifier notifier) {
-        return new PayOrder(orders, notifier);
+    public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
+        return new SpringOrderEvents(publisher);
+    }
+
+    @Bean
+    public PaymentListener paymentListener(Notifier notifier) {
+        return new PaymentListener(notifier);
+    }
+
+    @Bean
+    public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
+        return new PayOrder(orders, events);
     }
 
     @Bean

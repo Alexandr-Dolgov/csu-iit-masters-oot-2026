@@ -7,13 +7,24 @@ import org.springframework.context.annotation.Primary;
 import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
 
+import org.springframework.context.event.EventListener;
+
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
 
 class OrderFlowConfigTest {
 
     static class TestConfig {
+        final List<OrderId> paid = new ArrayList<>();
+
+        @EventListener
+        public void onPayment(OrderPaid event) {
+            paid.add(event.order().id());
+        }
+
         @Bean
         @Primary
         Clock fixedClock() {
@@ -25,6 +36,8 @@ class OrderFlowConfigTest {
     void mainUsesOneRepositoryForAllScenariosAndReports() {
         try (var context = new AnnotationConfigApplicationContext(OrderFlowConfig.class, TestConfig.class)) {
             Main.run(context);
+            assertThat(context.getBean(TestConfig.class).paid).containsExactly(
+                    new OrderId("ORD-1"), new OrderId("ORD-2"), new OrderId("ORD-3"));
             var orders = context.getBean(OrderRepository.class);
             assertThat(orders.findAll()).extracting(Order::status)
                     .containsExactly(OrderStatus.SHIPPED, OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.NEW);
