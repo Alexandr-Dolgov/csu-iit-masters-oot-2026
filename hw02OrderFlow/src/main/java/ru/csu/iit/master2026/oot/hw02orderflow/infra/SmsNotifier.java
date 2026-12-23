@@ -8,6 +8,8 @@ import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.GatewayTimeoutExceptio
 import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsGatewayClient;
 import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsMessage;
 
+import java.util.Objects;
+
 /**
  * Адаптер между интерфейсом Notifier и SMS-шлюзом.
  */
@@ -16,7 +18,7 @@ public class SmsNotifier implements Notifier {
     private final SmsGatewayClient gateway;
 
     public SmsNotifier(SmsGatewayClient gateway) {
-        this.gateway = gateway;
+        this.gateway = Objects.requireNonNull(gateway, "gateway не должен быть null");
     }
 
     @Override

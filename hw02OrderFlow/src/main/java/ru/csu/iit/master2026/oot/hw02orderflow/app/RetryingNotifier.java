@@ -3,6 +3,8 @@ package ru.csu.iit.master2026.oot.hw02orderflow.app;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 
+import java.util.Objects;
+
 /**
  * Декоратор Notifier: повторяет неудачные попытки отправки уведомлений.
  */
@@ -17,7 +19,7 @@ public class RetryingNotifier implements Notifier {
                     "maxAttempts должен быть не меньше 1");
         }
 
-        this.inner = inner;
+        this.inner = Objects.requireNonNull(inner, "inner не должен быть null");
         this.maxAttempts = maxAttempts;
     }
 
