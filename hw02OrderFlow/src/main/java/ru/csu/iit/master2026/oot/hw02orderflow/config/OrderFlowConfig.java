@@ -3,6 +3,7 @@ package ru.csu.iit.master2026.oot.hw02orderflow.config;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
@@ -11,6 +12,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
+import java.time.Duration;
 
 @Configuration
 public class OrderFlowConfig {
@@ -18,6 +20,12 @@ public class OrderFlowConfig {
     @Bean
     public OrderRepository orders() {
         return new InMemoryOrderRepository();
+    }
+
+    @Bean
+    @Primary
+    public CachingOrderHistory orderHistory(OrderRepository orders, Clock clock) {
+        return new CachingOrderHistory(orders, clock, Duration.ofMinutes(1));
     }
 
     @Bean
