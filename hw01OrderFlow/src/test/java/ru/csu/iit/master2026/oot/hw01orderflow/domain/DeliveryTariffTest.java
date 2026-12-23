@@ -24,4 +24,12 @@ class DeliveryTariffTest {
         assertThat(express.cost(rubles(64990))).isEqualTo(rubles(500));
         assertThat(express.days()).isEqualTo(1);
     }
+
+    @Test
+    void экспресс_900_в_день_заказа() {
+        var express = new SameDayDelivery();
+
+        assertThat(express.cost(rubles(3000))).isEqualTo(rubles(900));
+        assertThat(express.days()).isEqualTo(0);
+    }
 }

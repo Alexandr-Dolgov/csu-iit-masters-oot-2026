@@ -1,15 +1,6 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CourierDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Customer;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Pickup;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
@@ -26,8 +17,10 @@ public class Main {
         PlaceOrder placeOrder = new PlaceOrder(orders, notifier);
         PayOrder payOrder = new PayOrder(orders, notifier);
         ShipOrder shipOrder = new ShipOrder(orders, notifier);
+        ReturnOrder returnOrder = new ReturnOrder(orders, notifier);
         SalesReport report = new TextSalesReport(orders);
         SalesReport csv = new CsvSalesReport(orders);
+        SalesReport md = new MarkdownSalesReport(orders);
 
         Customer anna = new Customer(new CustomerId("c-1"), "Анна",
                 new Email("anna@example.ru"), "+79000000001");
@@ -42,9 +35,10 @@ public class Main {
         Order first = placeOrder.place(Order.builder()
                 .customer(anna)
                 .items(kettleAndMugs)
-                .delivery(new CourierDelivery()));
-        payOrder.pay(first.id(), rubles(3490));
+                .delivery(new SameDayDelivery()));
+        payOrder.pay(first.id(), rubles(4090));
         shipOrder.ship(first.id());
+        returnOrder.returnOrder(first.id());
 
         // Тот же заказ со страховкой: 3490 + 3% = 3594.70 — клиент платит ровно столько
         Order second = placeOrder.place(Order.builder()
@@ -71,5 +65,6 @@ public class Main {
         System.out.println(report.render());
         System.out.println();
         System.out.print(csv.render());
+        System.out.print(md.render());
     }
 }

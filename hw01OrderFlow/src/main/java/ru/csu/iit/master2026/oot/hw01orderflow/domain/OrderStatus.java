@@ -41,9 +41,16 @@ public enum OrderStatus {
         public boolean paid() {
             return true;
         }
+
+        @Override
+        OrderStatus returnOrder() {
+            return RETURNED;
+        }
     },
 
-    CANCELLED;
+    CANCELLED,
+
+    RETURNED;
 
     /** Переходы по умолчанию запрещены: статус разрешает только свои. */
     OrderStatus pay() {
@@ -56,6 +63,10 @@ public enum OrderStatus {
 
     OrderStatus cancel() {
         throw forbidden("отменить");
+    }
+
+    OrderStatus returnOrder() {
+        throw forbidden("вернуть");
     }
 
     /** Деньги за заказ получены. */
