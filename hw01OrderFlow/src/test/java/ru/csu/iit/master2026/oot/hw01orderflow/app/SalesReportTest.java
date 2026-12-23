@@ -2,12 +2,7 @@ package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CourierDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Customer;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +43,62 @@ class SalesReportTest {
                 ORD-1;PAID;6549000
                 ORD-2;NEW;65000
                 TOTAL;2;6549000
+                """);
+    }
+
+    @Test
+    void json_отчёт_соответствует_формату() {
+        assertThat(new JsonSalesReport(repository).render()).isEqualTo("""
+                {
+                  "orders": [
+                    {"id": "ORD-1", "status": "PAID", "totalKopecks": 6549000},
+                    {"id": "ORD-2", "status": "NEW", "totalKopecks": 65000}
+                  ],
+                  "count": 2,
+                  "express": 1,
+                  "revenueKopecks": 6549000,
+                  "largest": "ORD-1"
+                }
+                """);
+    }
+
+    @Test
+    void пустой_json_отчёт_соответствует_формату() {
+        assertThat(new JsonSalesReport(new InMemoryOrderRepository()).render()).isEqualTo("""
+                {
+                  "orders": [
+                  ],
+                  "count": 0,
+                  "express": 0,
+                  "revenueKopecks": 0,
+                  "largest": null
+                }
+                """);
+    }
+
+    @Test
+    void собирающиеся_заказы_учитываются_при_подсчёте_выручки() {
+        OrderRepository repo = new InMemoryOrderRepository();
+        Customer anna = new Customer(new CustomerId("c-1"), "Анна",
+                new Email("anna@example.ru"), "+79000000001");
+        PlaceOrder placeOrder = new PlaceOrder(repo, new RecordingNotifier());
+        Order order = placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Ноутбук", 1, rubles(64990))
+                .delivery(new Pickup()));
+        order.pay();
+        order.assemble();
+
+        assertThat(new JsonSalesReport(repo).render()).isEqualTo("""
+                {
+                  "orders": [
+                    {"id": "ORD-1", "status": "ASSEMBLING", "totalKopecks": 6499000}
+                  ],
+                  "count": 1,
+                  "express": 0,
+                  "revenueKopecks": 6499000,
+                  "largest": "ORD-1"
+                }
                 """);
     }
 }

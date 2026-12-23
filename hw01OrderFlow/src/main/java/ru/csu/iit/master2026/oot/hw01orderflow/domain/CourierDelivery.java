@@ -15,4 +15,14 @@ public record CourierDelivery() implements DeliveryTariff {
     public int days() {
         return 3;
     }
+
+    @Override
+    public String notificationText() {
+        return "";
+    }
+
+    @Override
+    public boolean isExpress() {
+        return false;
+    }
 }

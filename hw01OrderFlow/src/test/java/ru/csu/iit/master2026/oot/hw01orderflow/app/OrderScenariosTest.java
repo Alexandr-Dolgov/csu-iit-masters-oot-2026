@@ -1,14 +1,7 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
 import org.junit.jupiter.api.Test;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CourierDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Customer;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.CustomerId;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Email;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderItem;
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderStatus;
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
 import java.util.List;
@@ -58,5 +51,19 @@ class OrderScenariosTest {
 
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+    }
+
+    @Test
+    void отмена_заказа_на_сборке_возвращает_деньги_с_комиссией() {
+        Order order = placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
+        Money m = rubles(64990);
+        payOrder.pay(order.id(), m);
+        order.assemble();
+
+        cancelOrder.cancel(order.id());
+
+        assertThat(notifier.events).containsExactly(
+                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund " + m.percent(95));
     }
 }
