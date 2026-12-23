@@ -7,11 +7,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 public final class ShipOrder {
 
     private final OrderRepository orders;
-    private final Notifier notifier;
+    private final OrderEvents events;
 
-    public ShipOrder(OrderRepository orders, Notifier notifier) {
+    public ShipOrder(OrderRepository orders, OrderEvents events) {
         this.orders = orders;
-        this.notifier = notifier;
+        this.events = events;
     }
 
     public void ship(OrderId id) {
@@ -19,6 +19,6 @@ public final class ShipOrder {
                 .orElseThrow(() -> new IllegalArgumentException("Заказ не найден " + id));
         order.ship();
         orders.save(order);
-        notifier.orderShipped(order);
+        events.publish(new OrderShipped(order));
     }
 }
