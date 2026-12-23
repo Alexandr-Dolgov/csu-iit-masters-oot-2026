@@ -12,6 +12,8 @@ public interface Notifier {
 
     void orderShipped(Order order);
 
+    void orderDelivered(Order order);
+
     /** @param refund сколько вернуть клиенту; {@link Money#ZERO}, если заказ не был оплачен */
     void orderCancelled(Order order, Money refund);
 }
