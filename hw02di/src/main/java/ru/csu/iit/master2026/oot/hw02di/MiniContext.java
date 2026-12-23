@@ -3,8 +3,8 @@ package ru.csu.iit.master2026.oot.hw02di;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,7 +43,8 @@ public final class MiniContext {
     }
 
     private final List<BeanDefinition> definitions = new ArrayList<>();
-    private final Map<BeanDefinition, Object> singletons = new HashMap<>();
+    // У каждой регистрации свой экземпляр BeanDefinition. Состояние конфигурации может меняться.
+    private final Map<BeanDefinition, Object> singletons = new IdentityHashMap<>();
     private final List<BeanPostProcessor> postProcessors = new ArrayList<>();
 
     public MiniContext(Class<?>... configs) {

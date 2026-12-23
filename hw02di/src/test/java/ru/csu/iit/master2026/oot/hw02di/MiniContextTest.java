@@ -2,6 +2,9 @@ package ru.csu.iit.master2026.oot.hw02di;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -75,6 +78,30 @@ class MiniContextTest {
         Courier first = context.getBean(Courier.class);
         assertThat(context.getBean(Courier.class)).isSameAs(first);
         assertThat(CountingConfig.created).isOne();
+    }
+
+    record TrackingConfig(List<String> log) {
+        TrackingConfig() {
+            this(new ArrayList<>());
+        }
+
+        @Bean
+        Courier courier() {
+            return new Courier();
+        }
+
+        @Bean
+        Shop shop(Courier courier) {
+            log.add("Создан магазин");
+            return new Shop(courier);
+        }
+    }
+
+    @Test
+    void изменение_состояния_конфигурации_не_создаёт_повторный_singleton() {
+        MiniContext context = new MiniContext(TrackingConfig.class);
+
+        assertThat(context.getBean(Shop.class).delivery()).isSameAs(context.getBean(Courier.class));
     }
 
     static class Basket {
