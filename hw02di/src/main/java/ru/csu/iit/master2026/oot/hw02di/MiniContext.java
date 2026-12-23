@@ -36,10 +36,15 @@ public final class MiniContext {
         boolean prototype() {
             return method.isAnnotationPresent(Prototype.class);
         }
+
+        boolean postProcessor() {
+            return BeanPostProcessor.class.isAssignableFrom(type());
+        }
     }
 
     private final List<BeanDefinition> definitions = new ArrayList<>();
     private final Map<BeanDefinition, Object> singletons = new HashMap<>();
+    private final List<BeanPostProcessor> postProcessors = new ArrayList<>();
 
     public MiniContext(Class<?>... configs) {
         for (Class<?> config : configs) {
@@ -47,7 +52,12 @@ public final class MiniContext {
         }
         checkDependencies();
         for (BeanDefinition definition : definitions) {
-            if (!definition.prototype()) {
+            if (definition.postProcessor()) {
+                postProcessors.add((BeanPostProcessor) getOrCreate(definition));
+            }
+        }
+        for (BeanDefinition definition : definitions) {
+            if (!definition.postProcessor() && !definition.prototype()) {
                 getOrCreate(definition);
             }
         }
@@ -74,7 +84,12 @@ public final class MiniContext {
      * {@code Нет бина типа <Тип>}; больше одного — {@link IllegalStateException}, в тексте имена всех кандидатов.
      */
     public <T> T getBean(Class<T> type) {
-        return type.cast(getOrCreate(findDefinition(type)));
+        Object bean = getOrCreate(findDefinition(type));
+        // JDK-прокси может реализовывать интерфейс, но не наследовать класс исходного бина.
+        if (!type.isInstance(bean)) {
+            throw new IllegalStateException("Нет бина типа " + type.getSimpleName());
+        }
+        return type.cast(bean);
     }
 
     private BeanDefinition findDefinition(Class<?> type) {
@@ -140,10 +155,15 @@ public final class MiniContext {
         for (int i = 0; i < types.length; i++) {
             arguments[i] = getBean(types[i]);
         }
+        Object bean;
         try {
-            return method.invoke(definition.config(), arguments);
+            bean = method.invoke(definition.config(), arguments);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Не удалось создать бин " + definition.name(), e);
         }
+        for (BeanPostProcessor processor : postProcessors) {
+            bean = processor.afterInit(bean, definition.name());
+        }
+        return bean;
     }
 }
