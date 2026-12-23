@@ -42,6 +42,25 @@ class OrderFlowConfigTest {
     }
 
     @Test
+    void оба_отчёта_используют_общий_кеш() {
+        try (var context = new AnnotationConfigApplicationContext(OrderFlowConfig.class, TestClockConfig.class)) {
+            TextSalesReport text = context.getBean(TextSalesReport.class);
+            CsvSalesReport csv = context.getBean(CsvSalesReport.class);
+            assertThat(text.render()).contains("Заказов: 0");
+
+            Customer anna = new Customer(new CustomerId("c-1"), "Анна",
+                    new Email("anna@example.ru"), "+79000000001");
+            context.getBean(PlaceOrder.class).place(Order.builder().customer(anna)
+                    .item("Чайник", 1, rubles(2490)).delivery(new CourierDelivery()));
+
+            assertThat(csv.render()).contains("TOTAL;0;0");
+            context.getBean(CachingOrderHistory.class).invalidate();
+            assertThat(csv.render()).contains("ORD-1;NEW;279000");
+            assertThat(text.render()).contains("Заказов: 1");
+        }
+    }
+
+    @Test
     void после_нового_года_промокод_не_действует() {
         try (var context = new AnnotationConfigApplicationContext(OrderFlowConfig.class, TestClockConfig.class)) {
             PlaceOrder placeOrder = context.getBean(PlaceOrder.class);
