@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryAuditLog;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
@@ -15,8 +16,13 @@ import java.time.Clock;
 public class OrderFlowConfig {
 
     @Bean
-    public OrderRepository orders() {
-        return new InMemoryOrderRepository();
+    public AuditLog auditLog() {
+        return new InMemoryAuditLog();
+    }
+
+    @Bean
+    public OrderRepository orders(Clock clock, AuditLog auditLog) {
+        return new AuditingOrderRepository(new InMemoryOrderRepository(), clock, auditLog);
     }
 
     @Bean
