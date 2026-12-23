@@ -18,6 +18,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.CustomerNotifications;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.LoyaltyPoints;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SmsNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
@@ -71,6 +72,11 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock) {
+        return new LoyaltyPoints(clock);
+    }
+
+    @Bean
     public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
         return new PlaceOrder(orders, notifier, clock);
     }
@@ -81,8 +87,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean
