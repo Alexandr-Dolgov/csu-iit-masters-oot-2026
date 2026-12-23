@@ -7,6 +7,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.*;
 
 import java.time.Clock;
+import java.time.Duration;
 
 @Configuration
 public class OrderFlowConfig {
@@ -30,6 +31,11 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public OrderHistory cachingOrderHistory(OrderRepository orders, Clock clock) {
+        return new CachingOrderHistory(orders, clock, Duration.ofMinutes(1));
+    }
+
+    @Bean
     public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
         return new SpringOrderEvents(publisher);
     }
@@ -37,6 +43,11 @@ public class OrderFlowConfig {
     @Bean
     public OrderPaidNotificationListener orderPaidNotificationListener(Notifier notifier) {
         return new OrderPaidNotificationListener(notifier);
+    }
+
+    @Bean
+    public OrderShippedNotificationListener orderShippedNotificationListener(Notifier notifier) {
+        return new OrderShippedNotificationListener(notifier);
     }
 
     @Bean
@@ -50,13 +61,18 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean
     public CancelOrder cancelOrder(OrderRepository orders, Notifier notifier) {
         return new CancelOrder(orders, notifier);
+    }
+
+    @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock) {
+        return new LoyaltyPoints(clock);
     }
 
     @Bean
