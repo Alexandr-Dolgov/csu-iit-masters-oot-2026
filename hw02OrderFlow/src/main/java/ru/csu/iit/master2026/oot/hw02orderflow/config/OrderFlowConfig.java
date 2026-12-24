@@ -31,8 +31,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PayOrder payOrder(OrderRepository orders, Notifier notifier) {
-        return new PayOrder(orders, notifier);
+    public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
+        return new PayOrder(orders, events);
     }
 
     @Bean
@@ -53,5 +53,14 @@ public class OrderFlowConfig {
     @Bean
     public CsvSalesReport csvSalesReport(OrderRepository orders) {
         return new CsvSalesReport(orders);
+    }
+    @Bean
+    public OrderEvents orderEvents(org.springframework.context.ApplicationEventPublisher publisher) {
+        return new SpringOrderEvents(publisher);
+    }
+
+    @Bean
+    public OrderPaidListener orderPaidListener(Notifier notifier) {
+        return new OrderPaidListener(notifier);
     }
 }

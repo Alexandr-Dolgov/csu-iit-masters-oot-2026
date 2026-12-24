@@ -11,6 +11,8 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 
 import java.util.List;
 
@@ -30,7 +32,12 @@ class OrderScenariosTest {
     private final Notifier compositeNotifier = new CompositeNotifier(new RefundNotifier(), notifier);
 
     private final PlaceOrder placeOrder = new PlaceOrder(orders, compositeNotifier, TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(orders, compositeNotifier);
+    private final OrderEvents events = event -> {
+        if (event instanceof OrderPaid paid) {
+            compositeNotifier.orderPaid(paid.order());
+        }
+    };
+    private final PayOrder payOrder = new PayOrder(orders, events);
     private final CancelOrder cancelOrder = new CancelOrder(orders, compositeNotifier);
 
     @Test
