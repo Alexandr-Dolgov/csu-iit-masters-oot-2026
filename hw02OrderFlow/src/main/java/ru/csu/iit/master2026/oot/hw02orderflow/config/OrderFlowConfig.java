@@ -25,8 +25,11 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public Notifier notifier(Clock clock) {
+        return new ThrottlingNotifier(
+                new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier()),
+                clock,
+                100);
     }
 
     @Bean
