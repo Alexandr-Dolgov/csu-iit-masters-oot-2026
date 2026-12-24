@@ -5,10 +5,27 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 
+import java.util.List;
+
 /** Правила поддержки из legacy: тексты сообщений; крупные заказы — по SMS, остальные — письмом. */
 public final class ConsoleNotifier implements Notifier {
 
     private static final Money SMS_FROM = Money.rubles(10_000);
+    private final List<ChannelRule> rules;
+
+    public ConsoleNotifier() {
+        this.rules = List.of(
+                new SmsForLargeOrders(SMS_FROM),
+                new EmailRule()
+        );
+    }
+
+    public ConsoleNotifier(List<ChannelRule> rules) {
+        if (rules == null || rules.isEmpty()) {
+            throw new IllegalArgumentException("Rules list cannot be null or empty");
+        }
+        this.rules = List.copyOf(rules);
+    }
 
     @Override
     public void orderPlaced(Order order) {
@@ -17,7 +34,7 @@ public final class ConsoleNotifier implements Notifier {
         if (order.delivery() instanceof ExpressDelivery) {
             text += " Экспресс-доставка: привезём завтра.";
         }
-        smsOrEmail(order, text);
+        deliverByRules(order, text);
     }
 
     @Override
@@ -27,8 +44,9 @@ public final class ConsoleNotifier implements Notifier {
 
     @Override
     public void orderShipped(Order order) {
-        smsOrEmail(order, "Заказ " + order.id() + " передан в доставку, срок "
-                + order.delivery().days() + " дн.");
+        String text = "Заказ " + order.id() + " передан в доставку, срок "
+                + order.delivery().days() + " дн.";
+        deliverByRules(order, text);
     }
 
     @Override
@@ -36,12 +54,13 @@ public final class ConsoleNotifier implements Notifier {
         email(order, "Заказ " + order.id() + " отменён");
     }
 
-    private void smsOrEmail(Order order, String text) {
-        if (order.total().compareTo(SMS_FROM) > 0) {
-            System.out.println("[SMS " + order.customer().phone() + "] " + text);
-        } else {
-            email(order, text);
+    private void deliverByRules(Order order, String text) {
+        for (ChannelRule rule : rules) {
+            if (rule.deliver(order, text)) {
+                return;
+            }
         }
+        throw new IllegalStateException("No channel rule handled the message for order " + order.id());
     }
 
     private void email(Order order, String text) {

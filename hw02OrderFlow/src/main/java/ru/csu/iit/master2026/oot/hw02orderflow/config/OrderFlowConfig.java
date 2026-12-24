@@ -3,9 +3,11 @@ package ru.csu.iit.master2026.oot.hw02orderflow.config;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.FallbackNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvents;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
@@ -19,8 +21,12 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.SmsNotifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsGatewayClient;
 
 import java.time.Clock;
+import java.time.ZoneId;
+import java.util.List;
 
 @Configuration
 public class OrderFlowConfig {
@@ -31,13 +37,49 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public Clock clock() {
+        return Clock.system(ZoneId.of("Asia/Yekaterinburg"));
     }
 
     @Bean
-    public Clock clock() {
-        return Clock.systemDefaultZone();
+    public SmsGatewayClient smsGatewayClient() {
+        return new SmsGatewayClient(0);
+    }
+
+    @Bean
+    public SmsNotifier smsNotifier(SmsGatewayClient gateway) {
+        return new SmsNotifier(gateway);
+    }
+
+    @Bean
+    public ConsoleNotifier consoleNotifier() {
+        return new ConsoleNotifier();
+    }
+
+    @Bean
+    public FallbackNotifier fallbackNotifier(
+            ConsoleNotifier consoleNotifier,
+            SmsNotifier smsNotifier,
+            Clock clock
+    ) {
+        return new FallbackNotifier(
+                List.of(consoleNotifier, smsNotifier),
+                clock
+        );
+    }
+
+    @Bean
+    public RefundNotifier refundNotifier() {
+        return new RefundNotifier();
+    }
+
+    @Bean
+    @Primary
+    public Notifier notifier(
+            RefundNotifier refundNotifier,
+            FallbackNotifier fallbackNotifier
+    ) {
+        return new CompositeNotifier(refundNotifier, fallbackNotifier);
     }
 
     @Bean

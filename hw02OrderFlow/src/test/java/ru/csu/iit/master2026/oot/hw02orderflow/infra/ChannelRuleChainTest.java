@@ -1,0 +1,104 @@
+package ru.csu.iit.master2026.oot.hw02orderflow.infra;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ChannelRuleChainTest {
+
+    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+    private final PrintStream originalOut = System.out;
+
+    @BeforeEach
+    void setUpStreams() {
+        System.setOut(new PrintStream(outContent));
+    }
+
+    @AfterEach
+    void restoreStreams() {
+        System.setOut(originalOut);
+    }
+
+    @Test
+    void testVariant22ChannelRuleChainExamples() {
+        Customer anna = new Customer(new CustomerId("c-1"), "Анна", new Email("anna@example.ru"), "+79000000001");
+        Customer boris = new Customer(new CustomerId("c-2"), "Борис", new Email("boris@example.ru"), "+79000000002");
+
+        // Chain: SmsForCustomers({c-2}) -> SmsForLargeOrders(10 000 руб.) -> EmailRule
+        ChannelRule rule1 = new SmsForCustomers(Set.of(new CustomerId("c-2")));
+        ChannelRule rule2 = new SmsForLargeOrders(Money.rubles(10_000));
+        ChannelRule rule3 = new EmailRule();
+
+        ConsoleNotifier notifier = new ConsoleNotifier(List.of(rule1, rule2, rule3));
+
+        // 1. Борис (c-2), заказ 3490 руб. — попадает под SmsForCustomers -> отправляется по SMS
+        Order orderBorisSmall = Order.builder()
+                .customer(boris)
+                .item("Кружка", 1, Money.rubles(3490))
+                .delivery(new CourierDelivery())
+                .build(new OrderId("ORD-1"));
+
+        notifier.orderPlaced(orderBorisSmall);
+        assertTrue(outContent.toString().contains("[SMS +79000000002]"));
+        outContent.reset();
+
+        // 2. Анна (c-1), заказ 3490 руб. — не клиент из списка, сумма <= 10000 -> падает до EmailRule -> отправляется по Email
+        Order orderAnnaSmall = Order.builder()
+                .customer(anna)
+                .item("Кружка", 1, Money.rubles(3490))
+                .delivery(new CourierDelivery())
+                .build(new OrderId("ORD-2"));
+
+        notifier.orderPlaced(orderAnnaSmall);
+        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        outContent.reset();
+
+        // 3. Анна (c-1), заказ 65490 руб. — не клиент из списка, но сумма > 10000 -> попадает под SmsForLargeOrders -> отправляется по SMS
+        Order orderAnnaLarge = Order.builder()
+                .customer(anna)
+                .item("Ноутбук", 1, Money.rubles(65490))
+                .delivery(new CourierDelivery())
+                .build(new OrderId("ORD-3"));
+
+        notifier.orderPlaced(orderAnnaLarge);
+        assertTrue(outContent.toString().contains("[SMS +79000000001]"));
+        outContent.reset();
+
+        // 4. orderPaid и orderCancelled всегда отправляют email даже при наличии цепочки правил
+        notifier.orderPaid(orderAnnaLarge);
+        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        outContent.reset();
+
+        notifier.orderCancelled(orderAnnaLarge, Money.rubles(65490));
+        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        outContent.reset();
+    }
+
+    @Test
+    void testEmptyRulesThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> new ConsoleNotifier(List.of()));
+    }
+
+    @Test
+    void testNoRuleHandlesMessageThrowsIllegalStateException() {
+        // A rule that always returns false
+        ChannelRule falseRule = (order, text) -> false;
+        ConsoleNotifier notifier = new ConsoleNotifier(List.of(falseRule));
+
+        Order order = Order.builder()
+                .customer(new Customer(new CustomerId("c-1"), "Анна", new Email("anna@example.ru"), "+79000000001"))
+                .item("Тест", 1, Money.rubles(100))
+                .delivery(new CourierDelivery())
+                .build(new OrderId("ORD-99"));
+
+        assertThrows(IllegalStateException.class, () -> notifier.orderPlaced(order));
+    }
+}
