@@ -7,6 +7,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 
@@ -19,12 +20,16 @@ public class ChannelRuleChainTest {
 
     @BeforeEach
     void setUpStreams() {
-        System.setOut(new PrintStream(outContent));
+        System.setOut(new PrintStream(outContent, true, StandardCharsets.UTF_8));
     }
 
     @AfterEach
     void restoreStreams() {
         System.setOut(originalOut);
+    }
+
+    private String getOutputLines() {
+        return outContent.toString(StandardCharsets.UTF_8).trim();
     }
 
     @Test
@@ -39,7 +44,7 @@ public class ChannelRuleChainTest {
 
         ConsoleNotifier notifier = new ConsoleNotifier(List.of(rule1, rule2, rule3));
 
-        // 1. Борис (c-2), заказ 3490 руб. — попадает под SmsForCustomers -> отправляется по SMS
+        // 1. Борис (c-2), заказ 3490 руб. — попадает под SmsForCustomers -> отправляется по SMS (ровно одно сообщение)
         Order orderBorisSmall = Order.builder()
                 .customer(boris)
                 .item("Кружка", 1, Money.rubles(3490))
@@ -47,10 +52,12 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-1"));
 
         notifier.orderPlaced(orderBorisSmall);
-        assertTrue(outContent.toString().contains("[SMS +79000000002]"));
+        String[] borisLines = getOutputLines().split("\r?\n");
+        assertEquals(1, borisLines.length);
+        assertTrue(borisLines[0].startsWith("[SMS +79000000002]"));
         outContent.reset();
 
-        // 2. Анна (c-1), заказ 3490 руб. — не клиент из списка, сумма <= 10000 -> падает до EmailRule -> отправляется по Email
+        // 2. Анна (c-1), заказ 3490 руб. — не клиент из списка, сумма <= 10000 -> падает до EmailRule -> отправляется по Email (ровно одно сообщение)
         Order orderAnnaSmall = Order.builder()
                 .customer(anna)
                 .item("Кружка", 1, Money.rubles(3490))
@@ -58,10 +65,12 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-2"));
 
         notifier.orderPlaced(orderAnnaSmall);
-        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        String[] annaSmallLines = getOutputLines().split("\r?\n");
+        assertEquals(1, annaSmallLines.length);
+        assertTrue(annaSmallLines[0].startsWith("[EMAIL anna@example.ru]"));
         outContent.reset();
 
-        // 3. Анна (c-1), заказ 65490 руб. — не клиент из списка, но сумма > 10000 -> попадает под SmsForLargeOrders -> отправляется по SMS
+        // 3. Анна (c-1), заказ 65490 руб. — не клиент из списка, но сумма > 10000 -> попадает под SmsForLargeOrders -> отправляется по SMS (ровно одно сообщение)
         Order orderAnnaLarge = Order.builder()
                 .customer(anna)
                 .item("Ноутбук", 1, Money.rubles(65490))
@@ -69,16 +78,23 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-3"));
 
         notifier.orderPlaced(orderAnnaLarge);
-        assertTrue(outContent.toString().contains("[SMS +79000000001]"));
+        String[] annaLargeLines = getOutputLines().split("\r?\n");
+        assertEquals(1, annaLargeLines.length);
+        assertTrue(annaLargeLines[0].startsWith("[SMS +79000000001]"));
         outContent.reset();
 
-        // 4. orderPaid и orderCancelled всегда отправляют email даже при наличии цепочки правил
+        // 4. orderPaid всегда отправляет ровно одно email-сообщение даже при наличии цепочки правил
         notifier.orderPaid(orderAnnaLarge);
-        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        String[] paidLines = getOutputLines().split("\r?\n");
+        assertEquals(1, paidLines.length);
+        assertTrue(paidLines[0].startsWith("[EMAIL anna@example.ru]"));
         outContent.reset();
 
+        // 5. orderCancelled всегда отправляет ровно одно email-сообщение даже при наличии цепочки правил
         notifier.orderCancelled(orderAnnaLarge, Money.rubles(65490));
-        assertTrue(outContent.toString().contains("[EMAIL anna@example.ru]"));
+        String[] cancelledLines = getOutputLines().split("\r?\n");
+        assertEquals(1, cancelledLines.length);
+        assertTrue(cancelledLines[0].startsWith("[EMAIL anna@example.ru]"));
         outContent.reset();
     }
 
@@ -89,7 +105,6 @@ public class ChannelRuleChainTest {
 
     @Test
     void testNoRuleHandlesMessageThrowsIllegalStateException() {
-        // A rule that always returns false
         ChannelRule falseRule = (order, text) -> false;
         ConsoleNotifier notifier = new ConsoleNotifier(List.of(falseRule));
 
@@ -100,5 +115,6 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-99"));
 
         assertThrows(IllegalStateException.class, () -> notifier.orderPlaced(order));
+        assertThrows(IllegalStateException.class, () -> notifier.orderShipped(order));
     }
 }

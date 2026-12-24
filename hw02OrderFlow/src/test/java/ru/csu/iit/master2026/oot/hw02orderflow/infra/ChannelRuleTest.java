@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ChannelRuleTest {
 
     @Test
-    void testChannelRulesVariant22Example() {
+    void testIndividualRulesBehavior() {
         Customer anna = new Customer(new CustomerId("c-1"), "Анна", new Email("anna@example.ru"), "+79000000001");
         Customer boris = new Customer(new CustomerId("c-2"), "Борис", new Email("boris@example.ru"), "+79000000002");
 
@@ -18,22 +18,19 @@ public class ChannelRuleTest {
         Order orderAnnaSmall = Order.builder().customer(anna).item("Кружка", 1, Money.rubles(3490)).delivery(new CourierDelivery()).build(new OrderId("ORD-2"));
         Order orderAnnaLarge = Order.builder().customer(anna).item("Ноутбук", 1, Money.rubles(65490)).delivery(new CourierDelivery()).build(new OrderId("ORD-3"));
 
-        ChannelRule rule1 = new SmsForCustomers(Set.of(new CustomerId("c-2")));
-        ChannelRule rule2 = new SmsForLargeOrders(Money.rubles(10000));
-        ChannelRule rule3 = new EmailRule();
+        ChannelRule ruleCustomers = new SmsForCustomers(Set.of(new CustomerId("c-2")));
+        ChannelRule ruleLargeOrders = new SmsForLargeOrders(Money.rubles(10000));
+        ChannelRule ruleEmail = new EmailRule();
 
-        var rules = java.util.List.of(rule1, rule2, rule3);
+        // SmsForCustomers matches Boris, doesn't match Anna
+        assertTrue(ruleCustomers.deliver(orderBorisSmall, "test"));
+        assertFalse(ruleCustomers.deliver(orderAnnaSmall, "test"));
 
-        // Boris (c-2) with 3490 -> matches rule1 (SmsForCustomers)
-        assertTrue(rule1.deliver(orderBorisSmall, "test"));
+        // SmsForLargeOrders matches large order, doesn't match small order
+        assertTrue(ruleLargeOrders.deliver(orderAnnaLarge, "test"));
+        assertFalse(ruleLargeOrders.deliver(orderAnnaSmall, "test"));
 
-        // Anna with 3490 -> doesn't match rule1, doesn't match rule2 (>10000), matches rule3 (EmailRule)
-        assertFalse(rule1.deliver(orderAnnaSmall, "test"));
-        assertFalse(rule2.deliver(orderAnnaSmall, "test"));
-        assertTrue(rule3.deliver(orderAnnaSmall, "test"));
-
-        // Anna with 65490 -> doesn't match rule1, matches rule2 (SmsForLargeOrders)
-        assertFalse(rule1.deliver(orderAnnaLarge, "test"));
-        assertTrue(rule2.deliver(orderAnnaLarge, "test"));
+        // EmailRule always matches
+        assertTrue(ruleEmail.deliver(orderAnnaSmall, "test"));
     }
 }
