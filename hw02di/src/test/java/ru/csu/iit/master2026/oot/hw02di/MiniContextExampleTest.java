@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Disabled("Снимите отметку, когда MiniContext будет готов")
 class MiniContextExampleTest {
 
     /** Склад и витрина: витрине нужен склад. */
