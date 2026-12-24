@@ -1,6 +1,6 @@
 package ru.csu.iit.master2026.oot.class01orderflow.app;
 
-import ru.csu.iit.master2026.oot.class01orderflow.domain.ExpressDelivery;
+//import ru.csu.iit.master2026.oot.class01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.OrderStatus;
@@ -20,7 +20,7 @@ public final class SalesReport {
         Money revenue = Money.ZERO;
         for (Order order : orders.findAll()) {
             count++;
-            if (order.delivery() instanceof ExpressDelivery) {
+            if (order.delivery().isExpress()) {
                 express++;
             }
             if (order.status() == OrderStatus.PAID || order.status() == OrderStatus.SHIPPED) {

@@ -12,6 +12,7 @@ import ru.csu.iit.master2026.oot.class01orderflow.domain.Pickup;
 import ru.csu.iit.master2026.oot.class01orderflow.domain.Promo;
 import ru.csu.iit.master2026.oot.class01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.class01orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.class01orderflow.domain.SameDayDelivery;
 
 import java.util.List;
 
@@ -50,6 +51,9 @@ public class Main {
                 new ExpressDelivery(), Promo.SAVE10, false);
         payOrder.pay(third.id(), rubles(58991));
         shipOrder.ship(third.id());
+
+        //
+        Order fourth = placeOrder.place(anna, kettleAndMugs, new SameDayDelivery());
 
         // Новое требование логистики: самовывоз, бесплатно, в день заказа
         placeOrder.place(anna, kettleAndMugs, new Pickup());

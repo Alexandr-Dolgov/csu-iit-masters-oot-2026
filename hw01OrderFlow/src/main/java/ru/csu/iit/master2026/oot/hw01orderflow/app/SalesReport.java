@@ -1,6 +1,5 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
-import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderId;
@@ -31,14 +30,18 @@ public abstract class SalesReport {
     public final String render() {
         StringBuilder out = new StringBuilder();
         header(out);
-        List<Order> all = orders.findAll();
+
+        List<Order> all = orders.findAll().stream()
+                .filter(this::include)
+                .toList();
+
         int express = 0;
         Money revenue = Money.ZERO;
         for (Order order : all) {
-            if (order.delivery() instanceof ExpressDelivery) {
+            if (order.delivery().isExpress()) {
                 express++;
             }
-            if (order.status().paid()) {
+            if (order.paid()) {
                 revenue = revenue.plus(order.total());
             }
             row(out, order);
@@ -54,7 +57,12 @@ public abstract class SalesReport {
     protected void header(StringBuilder out) {
     }
 
+    protected boolean include(Order order) {
+        return true;
+    }
+
     protected abstract void row(StringBuilder out, Order order);
 
     protected abstract void footer(StringBuilder out, Totals totals);
+
 }

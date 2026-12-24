@@ -18,8 +18,7 @@ public final class CancelOrder {
     public void cancel(OrderId id) {
         Order order = orders.find(id)
                 .orElseThrow(() -> new IllegalArgumentException("Заказ не найден " + id));
-        Money refund = order.status().paid() ? order.total() : Money.ZERO;
-        order.cancel();
+        Money refund = order.cancelAndGetRefund();
         orders.save(order);
         notifier.orderCancelled(order, refund);
     }

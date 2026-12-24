@@ -112,6 +112,20 @@ public final class Order implements Iterable<OrderItem> {
         status = status.pay();
     }
 
+    public boolean paid() {
+        return status.paid();
+    }
+
+    public void assemble() {
+        status = status.assemble();
+    }
+
+    public Money cancelAndGetRefund() {
+        Money refund = status.cancellationRefund(total());
+        cancel();
+        return refund;
+    }
+
     public void ship() {
         status = status.ship();
     }

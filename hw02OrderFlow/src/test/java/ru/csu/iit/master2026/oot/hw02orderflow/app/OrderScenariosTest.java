@@ -9,7 +9,9 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,9 +25,10 @@ class OrderScenariosTest {
     private final List<OrderItem> laptop = List.of(new OrderItem("Ноутбук", 1, rubles(64990)));
 
     private final TestInfrastructure infra = new TestInfrastructure();
+    private final List<OrderEvent> events = new ArrayList<>();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
-    private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
+    private final PayOrder payOrder = new PayOrder(infra.orders(), events::add);
+    private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), events::add);
 
     @Test
     void заказ_сохранён_и_клиент_уведомлён() {
@@ -52,9 +55,15 @@ class OrderScenariosTest {
                 Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
         payOrder.pay(order.id(), rubles(64990));
 
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0)).isInstanceOf(OrderPaid.class);
+
         cancelOrder.cancel(order.id());
 
-        assertThat(infra.notifier.events).containsExactly(
-                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+        assertThat(events).hasSize(2);
+        assertThat(events.get(1)).isInstanceOf(OrderCancelled.class);
+        OrderCancelled cancelled = (OrderCancelled) events.get(1);
+        assertThat(cancelled.order().id()).isEqualTo(order.id());
+        assertThat(cancelled.refund()).isEqualTo(rubles(64990));
     }
 }
