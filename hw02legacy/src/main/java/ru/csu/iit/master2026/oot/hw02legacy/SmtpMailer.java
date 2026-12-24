@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 
 /** Почта через SMTP-сервер. В учебном проекте сети нет — отправка всегда падает. */
-public final class SmtpMailer {
+public final class SmtpMailer implements Mailer {
 
     private final String host;
     private final int port;
