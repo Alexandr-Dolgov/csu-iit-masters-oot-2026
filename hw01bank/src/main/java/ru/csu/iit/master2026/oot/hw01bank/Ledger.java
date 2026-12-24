@@ -1,25 +1,26 @@
 package ru.csu.iit.master2026.oot.hw01bank;
 
-/** Журнал операций: выполняет команды и отменяет последнюю выполненную. */
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public final class Ledger {
+    private final Deque<Command> history = new ArrayDeque<>();
 
-    /** Выполняет команду и запоминает её. Если команда бросила исключение — она не запоминается. */
     public void run(Command command) {
-        throw new UnsupportedOperationException("TODO");
+        command.execute(); // Если здесь исключение, оно улетит наружу, и push не выполнится
+        history.push(command);
     }
 
-    /**
-     * Отменяет последнюю выполненную команду и забывает её.
-     * Если отмена бросила исключение — команда остаётся в журнале.
-     *
-     * @throws IllegalStateException если отменять нечего
-     */
     public void undoLast() {
-        throw new UnsupportedOperationException("TODO");
+        if (history.isEmpty()) {
+            throw new IllegalStateException("Нечего отменять");
+        }
+        Command command = history.peek(); // Смотрим верхний элемент, но НЕ удаляем
+        command.undo(); // Если здесь исключение, оно улетит наружу, а команда останется в журнале (как требуется)
+        history.pop(); // Если исключений не было, удаляем команду из журнала
     }
 
-    /** Сколько команд можно отменить. */
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return history.size();
     }
 }
