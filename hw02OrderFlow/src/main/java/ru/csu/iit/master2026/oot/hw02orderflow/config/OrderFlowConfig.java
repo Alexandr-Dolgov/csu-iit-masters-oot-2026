@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.FallbackNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvents;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
@@ -20,6 +21,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
+import java.util.List;
 
 /** Сборка приложения в Spring: все зависимости создаются здесь и связываются контейнером. */
 @Configuration
@@ -31,8 +33,10 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public Notifier notifier(Clock clock) {
+        return new CompositeNotifier(
+                new RefundNotifier(),
+                new FallbackNotifier(List.of(new ConsoleNotifier()), clock));
     }
 
     @Bean
