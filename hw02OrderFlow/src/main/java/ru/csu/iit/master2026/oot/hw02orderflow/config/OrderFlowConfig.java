@@ -27,7 +27,7 @@ public class OrderFlowConfig {
     @Bean
     public Notifier notifier(Clock clock) {
         return new ThrottlingNotifier(
-                new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier()),
+                new ConsoleNotifier(),
                 clock,
                 100);
     }
@@ -58,8 +58,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public CancelOrder cancelOrder(OrderRepository orders, Notifier notifier) {
-        return new CancelOrder(orders, notifier);
+    public CancelOrder cancelOrder(OrderRepository orders, OrderEvents events) {
+        return new CancelOrder(orders, events);
     }
 
     @Bean
@@ -70,5 +70,15 @@ public class OrderFlowConfig {
     @Bean
     public CsvSalesReport csvSalesReport(OrderRepository orders) {
         return new CsvSalesReport(orders);
+    }
+
+    @Bean
+    public Accounting accounting(Clock clock) {
+        return new Accounting(clock);
+    }
+
+    @Bean
+    public OrderCancelledSubscriber orderCancelledSubscriber(Notifier notifier) {
+        return new OrderCancelledSubscriber(notifier);
     }
 }
