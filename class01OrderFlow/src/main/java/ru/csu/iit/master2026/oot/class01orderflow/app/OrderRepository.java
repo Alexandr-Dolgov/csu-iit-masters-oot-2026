@@ -12,8 +12,4 @@ public interface OrderRepository {
     OrderId nextId();
 
     void save(Order order);
-
-    Optional<Order> find(OrderId id);
-
-    List<Order> findAll();
 }

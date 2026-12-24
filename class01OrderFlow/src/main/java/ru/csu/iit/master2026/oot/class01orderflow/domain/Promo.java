@@ -24,6 +24,13 @@ public enum Promo {
         public Money apply(Money goods) {
             return goods.isAtLeast(Money.rubles(3000)) ? goods.minus(Money.rubles(500)) : goods;
         }
+    },
+
+    SAVE700 {
+        @Override
+        public Money apply(Money goods) {
+            return goods.isAtLeast(Money.rubles(50000)) ? goods.minus(Money.rubles(700)) : goods;
+        }
     };
 
     public abstract Money apply(Money goods);
