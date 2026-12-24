@@ -8,9 +8,9 @@ import ru.csu.iit.master2026.oot.class01orderflow.domain.OrderStatus;
 /** Отчёт для бухгалтерии: сколько заказов, сколько экспресс, выручка по оплаченным. */
 public final class SalesReport {
 
-    private final OrderRepository orders;
+    private final ReadOnlyRepository orders;
 
-    public SalesReport(OrderRepository orders) {
+    public SalesReport(ReadOnlyRepository orders) {
         this.orders = orders;
     }
 

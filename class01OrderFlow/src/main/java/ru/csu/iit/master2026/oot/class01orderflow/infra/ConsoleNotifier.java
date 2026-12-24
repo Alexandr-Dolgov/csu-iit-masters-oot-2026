@@ -13,10 +13,7 @@ public final class ConsoleNotifier implements Notifier {
     @Override
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
-                + " принят. Сумма: " + order.total();
-        if (order.delivery() instanceof ExpressDelivery) {
-            text += " Экспресс-доставка: привезём завтра.";
-        }
+                + " принят. Сумма: " + order.total() + order.delivery().notificationText();
         smsOrEmail(order, text);
     }
 

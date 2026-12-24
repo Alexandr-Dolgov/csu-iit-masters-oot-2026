@@ -11,4 +11,10 @@ public interface DeliveryTariff {
     Money cost(Money goods);
 
     int days();
+
+    default String notificationText(){
+        return '';
+    }
+
+
 }
