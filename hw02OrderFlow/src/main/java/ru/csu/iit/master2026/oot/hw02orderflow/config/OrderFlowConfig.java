@@ -21,8 +21,9 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public Notifier notifier() {
-        return new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+    public Notifier notifier(Clock clock) {
+        Notifier base = new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
+        return new QuietHoursNotifier(base, clock);
     }
 
     @Bean
@@ -36,8 +37,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean
@@ -62,5 +63,10 @@ public class OrderFlowConfig {
     @Bean
     public OrderPaidListener orderPaidListener(Notifier notifier) {
         return new OrderPaidListener(notifier);
+    }
+
+    @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock) {
+        return new LoyaltyPoints(clock);
     }
 }

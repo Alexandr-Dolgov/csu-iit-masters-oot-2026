@@ -13,6 +13,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderEvents;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderShipped;
 
 import java.util.List;
 
@@ -31,13 +32,18 @@ class OrderScenariosTest {
     private final RecordingNotifier notifier = new RecordingNotifier();
     private final Notifier compositeNotifier = new CompositeNotifier(new RefundNotifier(), notifier);
 
-    private final PlaceOrder placeOrder = new PlaceOrder(orders, compositeNotifier, TestClocks.DEC_10);
+    // Один обработчик событий на оба типа
     private final OrderEvents events = event -> {
         if (event instanceof OrderPaid paid) {
             compositeNotifier.orderPaid(paid.order());
+        } else if (event instanceof OrderShipped shipped) {
+            compositeNotifier.orderShipped(shipped.order());
         }
     };
+
+    private final PlaceOrder placeOrder = new PlaceOrder(orders, compositeNotifier, TestClocks.DEC_10);
     private final PayOrder payOrder = new PayOrder(orders, events);
+    private final ShipOrder shipOrder = new ShipOrder(orders, events);
     private final CancelOrder cancelOrder = new CancelOrder(orders, compositeNotifier);
 
     @Test
