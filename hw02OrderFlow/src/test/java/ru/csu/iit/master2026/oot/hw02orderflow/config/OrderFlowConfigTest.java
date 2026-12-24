@@ -6,10 +6,12 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.event.EventListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Main;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
+import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderPaid;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
@@ -29,6 +31,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -109,6 +113,44 @@ class OrderFlowConfigTest {
                     .promo(Promo.NEWYEAR15)))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("Промокод NEWYEAR15 истёк");
+        }
+    }
+
+    @Configuration
+    static class ExtraPaidSubscriberConfig {
+        @Bean
+        PaidSpy paidSpy() {
+            return new PaidSpy();
+        }
+    }
+
+    static class PaidSpy {
+        final List<OrderPaid> received = new ArrayList<>();
+
+        @EventListener
+        void on(OrderPaid event) {
+            received.add(event);
+        }
+    }
+
+    @Test
+    void новый_подписчик_ловит_OrderPaid_без_правки_PayOrder_и_OrderFlowConfig() {
+        try (var context = new AnnotationConfigApplicationContext(
+                OrderFlowConfig.class, FixedClockDec10Config.class, ExtraPaidSubscriberConfig.class)) {
+            PlaceOrder placeOrder = context.getBean(PlaceOrder.class);
+            PayOrder payOrder = context.getBean(PayOrder.class);
+            PaidSpy spy = context.getBean(PaidSpy.class);
+
+            Customer anna = new Customer(new CustomerId("c-1"), "Анна",
+                    new Email("anna@example.ru"), "+79000000001");
+            Order placed = placeOrder.place(Order.builder()
+                    .customer(anna)
+                    .item("Кружка", 1, rubles(350))
+                    .delivery(new Pickup()));
+
+            payOrder.pay(placed.id(), rubles(350));
+
+            assertThat(spy.received).containsExactly(new OrderPaid(placed));
         }
     }
 
