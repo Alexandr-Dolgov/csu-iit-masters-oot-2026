@@ -29,7 +29,11 @@ class OrderScenariosTest {
             infra.notifier.orderPaid(paid.order());
         }
     });
-    private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
+    private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), event -> {
+        if (event instanceof OrderCancelled cancelled) {
+            infra.notifier.orderCancelled(cancelled.order(), cancelled.refund());
+        }
+    });
 
     @Test
     void заказ_сохранён_и_клиент_уведомлён() {
