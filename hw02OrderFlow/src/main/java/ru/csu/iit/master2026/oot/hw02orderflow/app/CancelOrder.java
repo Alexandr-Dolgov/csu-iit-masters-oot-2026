@@ -8,11 +8,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 public final class CancelOrder {
 
     private final OrderRepository orders;
-    private final Notifier notifier;
+    private final OrderEvents events;
 
-    public CancelOrder(OrderRepository orders, Notifier notifier) {
+    public CancelOrder(OrderRepository orders, OrderEvents events) {
         this.orders = orders;
-        this.notifier = notifier;
+        this.events = events;
     }
 
     public void cancel(OrderId id) {
@@ -21,6 +21,6 @@ public final class CancelOrder {
         Money refund = order.status().paid() ? order.total() : Money.ZERO;
         order.cancel();
         orders.save(order);
-        notifier.orderCancelled(order, refund);
+        events.publish(new OrderCancelled(order, refund));
     }
 }

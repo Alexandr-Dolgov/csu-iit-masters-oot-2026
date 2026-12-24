@@ -4,7 +4,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CancelOrder;
-import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CsvSalesReport;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.FallbackNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
@@ -14,10 +13,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.Accounting;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
+import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderCancelledNotificationListener;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.OrderPaidNotificationListener;
-import ru.csu.iit.master2026.oot.hw02orderflow.infra.RefundNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SpringOrderEvents;
 
 import java.time.Clock;
@@ -34,9 +34,7 @@ public class OrderFlowConfig {
 
     @Bean
     public Notifier notifier(Clock clock) {
-        return new CompositeNotifier(
-                new RefundNotifier(),
-                new FallbackNotifier(List.of(new ConsoleNotifier()), clock));
+        return new FallbackNotifier(List.of(new ConsoleNotifier()), clock);
     }
 
     @Bean
@@ -55,6 +53,16 @@ public class OrderFlowConfig {
     }
 
     @Bean
+    public Accounting accounting(Clock clock) {
+        return new Accounting(clock);
+    }
+
+    @Bean
+    public OrderCancelledNotificationListener orderCancelledNotificationListener(Notifier notifier) {
+        return new OrderCancelledNotificationListener(notifier);
+    }
+
+    @Bean
     public PlaceOrder placeOrder(OrderRepository orders, Notifier notifier, Clock clock) {
         return new PlaceOrder(orders, notifier, clock);
     }
@@ -70,8 +78,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public CancelOrder cancelOrder(OrderRepository orders, Notifier notifier) {
-        return new CancelOrder(orders, notifier);
+    public CancelOrder cancelOrder(OrderRepository orders, OrderEvents events) {
+        return new CancelOrder(orders, events);
     }
 
     @Bean
