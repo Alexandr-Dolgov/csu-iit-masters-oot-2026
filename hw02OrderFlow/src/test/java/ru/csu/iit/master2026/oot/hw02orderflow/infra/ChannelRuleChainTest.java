@@ -52,9 +52,9 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-1"));
 
         notifier.orderPlaced(orderBorisSmall);
-        String[] borisLines = getOutputLines().split("\r?\n");
+        String[] borisLines = getOutputLines().split("\\R");
         assertEquals(1, borisLines.length);
-        assertTrue(borisLines[0].startsWith("[SMS +79000000002]"));
+        assertEquals("[SMS +79000000002] Борис, заказ ORD-1 принят. Сумма: 3790.00 руб.", borisLines[0]);
         outContent.reset();
 
         // 2. Анна (c-1), заказ 3490 руб. — не клиент из списка, сумма <= 10000 -> падает до EmailRule -> отправляется по Email (ровно одно сообщение)
@@ -65,9 +65,9 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-2"));
 
         notifier.orderPlaced(orderAnnaSmall);
-        String[] annaSmallLines = getOutputLines().split("\r?\n");
+        String[] annaSmallLines = getOutputLines().split("\\R");
         assertEquals(1, annaSmallLines.length);
-        assertTrue(annaSmallLines[0].startsWith("[EMAIL anna@example.ru]"));
+        assertEquals("[EMAIL anna@example.ru] Анна, заказ ORD-2 принят. Сумма: 3790.00 руб.", annaSmallLines[0]);
         outContent.reset();
 
         // 3. Анна (c-1), заказ 65490 руб. — не клиент из списка, но сумма > 10000 -> попадает под SmsForLargeOrders -> отправляется по SMS (ровно одно сообщение)
@@ -78,23 +78,23 @@ public class ChannelRuleChainTest {
                 .build(new OrderId("ORD-3"));
 
         notifier.orderPlaced(orderAnnaLarge);
-        String[] annaLargeLines = getOutputLines().split("\r?\n");
+        String[] annaLargeLines = getOutputLines().split("\\R");
         assertEquals(1, annaLargeLines.length);
-        assertTrue(annaLargeLines[0].startsWith("[SMS +79000000001]"));
+        assertEquals("[SMS +79000000001] Анна, заказ ORD-3 принят. Сумма: 65490.00 руб.", annaLargeLines[0]);
         outContent.reset();
 
         // 4. orderPaid всегда отправляет ровно одно email-сообщение даже при наличии цепочки правил
         notifier.orderPaid(orderAnnaLarge);
-        String[] paidLines = getOutputLines().split("\r?\n");
+        String[] paidLines = getOutputLines().split("\\R");
         assertEquals(1, paidLines.length);
-        assertTrue(paidLines[0].startsWith("[EMAIL anna@example.ru]"));
+        assertEquals("[EMAIL anna@example.ru] Заказ ORD-3 оплачен", paidLines[0]);
         outContent.reset();
 
         // 5. orderCancelled всегда отправляет ровно одно email-сообщение даже при наличии цепочки правил
         notifier.orderCancelled(orderAnnaLarge, Money.rubles(65490));
-        String[] cancelledLines = getOutputLines().split("\r?\n");
+        String[] cancelledLines = getOutputLines().split("\\R");
         assertEquals(1, cancelledLines.length);
-        assertTrue(cancelledLines[0].startsWith("[EMAIL anna@example.ru]"));
+        assertEquals("[EMAIL anna@example.ru] Заказ ORD-3 отменён", cancelledLines[0]);
         outContent.reset();
     }
 
