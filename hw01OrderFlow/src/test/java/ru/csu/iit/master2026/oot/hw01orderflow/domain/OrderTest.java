@@ -144,6 +144,40 @@ class OrderTest {
     }
 
     @Test
+    void оплаченный_собирается_и_потом_отправляется() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+        order.pay();
+        order.assemble();
+
+        assertThat(order.status()).isEqualTo(OrderStatus.ASSEMBLING);
+        assertThat(order.status().paid()).isTrue();
+
+        order.ship();
+        assertThat(order.status()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    void собрать_можно_только_оплаченный() {
+        var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
+
+        assertThatThrownBy(order::assemble).isInstanceOf(IllegalStateException.class);
+        assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+    }
+
+    @Test
+    void отмена_сборки_удерживает_5_процентов() {
+        var order = Order.builder().customer(customer)
+                .item("Кружка", 1, rubles(350)).delivery(new CourierDelivery()).build(id);
+        order.pay();
+        order.assemble();
+
+        assertThat(order.refund()).isEqualTo(new Money(61_750));
+
+        order.cancel();
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
     void отправленный_заказ_отменить_нельзя() {
         var order = Order.builder().customer(customer).items(items).delivery(new CourierDelivery()).build(id);
         order.pay();

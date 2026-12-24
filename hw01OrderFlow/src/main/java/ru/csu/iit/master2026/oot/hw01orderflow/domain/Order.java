@@ -112,12 +112,20 @@ public final class Order implements Iterable<OrderItem> {
         status = status.pay();
     }
 
+    public void assemble() {
+        status = status.assemble();
+    }
+
     public void ship() {
         status = status.ship();
     }
 
     public void cancel() {
         status = status.cancel();
+    }
+
+    public Money refund() {
+        return status.refund(total());
     }
 
     public OrderId id() {

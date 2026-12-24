@@ -59,4 +59,20 @@ class OrderScenariosTest {
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
     }
+
+    @Test
+    void отмена_сборки_возвращает_сумму_без_5_процентов() {
+        Order order = placeOrder.place(Order.builder()
+                .customer(anna)
+                .item("Кружка", 1, rubles(350))
+                .delivery(new CourierDelivery()));
+        payOrder.pay(order.id(), rubles(650));
+        order.assemble();
+
+        cancelOrder.cancel(order.id());
+
+        assertThat(order.status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(notifier.events).containsExactly(
+                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 617.50 руб.");
+    }
 }
