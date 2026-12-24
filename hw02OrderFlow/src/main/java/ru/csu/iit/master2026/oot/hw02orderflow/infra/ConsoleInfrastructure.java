@@ -1,15 +1,15 @@
-package ru.csu.iit.master2026.oot.hw02orderflow.infra;
+/**package ru.csu.iit.master2026.oot.hw02orderflow.infra;
 
 import ru.csu.iit.master2026.oot.hw02orderflow.app.CompositeNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Infrastructure;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.OrderRepository;
 
-/** Семейство для демо: заказы в памяти, уведомления в консоль. */
+ Семейство для демо: заказы в памяти, уведомления в консоль.
 public final class ConsoleInfrastructure implements Infrastructure {
 
     private final OrderRepository orders = new InMemoryOrderRepository();
-    /** Возвраты — бухгалтерии, остальное — клиенту. Для сценариев это один нотификатор. */
+    /** Возвраты — бухгалтерии, остальное — клиенту. Для сценариев это один нотификатор.
     private final Notifier notifier = new CompositeNotifier(new RefundNotifier(), new ConsoleNotifier());
 
     @Override
@@ -22,3 +22,4 @@ public final class ConsoleInfrastructure implements Infrastructure {
         return notifier;
     }
 }
+ */

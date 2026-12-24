@@ -41,6 +41,7 @@ public final class Order implements Iterable<OrderItem> {
             throw new IllegalArgumentException("Заказ не может быть пустым");
         }
         this.items = List.copyOf(builder.items);
+
     }
 
     public static Builder builder() {
@@ -155,5 +156,9 @@ public final class Order implements Iterable<OrderItem> {
     @Override
     public String toString() {
         return "Order[" + id + ", " + status + ", " + total() + "]";
+    }
+
+    public void returnOrder() {
+        this.status = this.status.returnOrder();
     }
 }

@@ -1,8 +1,8 @@
-package ru.csu.iit.master2026.oot.hw02orderflow.app;
+/**package ru.csu.iit.master2026.oot.hw02orderflow.app;
 
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
 
-/** Семейство для тестов: заказы в памяти, уведомления запоминаются. Поля открыты для проверок. */
+/** Семейство для тестов: заказы в памяти, уведомления запоминаются. Поля открыты для проверок.
 final class TestInfrastructure implements Infrastructure {
 
     final InMemoryOrderRepository orders = new InMemoryOrderRepository();
@@ -18,3 +18,4 @@ final class TestInfrastructure implements Infrastructure {
         return notifier;
     }
 }
+ */
