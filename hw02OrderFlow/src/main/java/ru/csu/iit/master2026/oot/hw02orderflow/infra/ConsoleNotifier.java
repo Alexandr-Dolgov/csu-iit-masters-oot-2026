@@ -1,5 +1,7 @@
 package ru.csu.iit.master2026.oot.hw02orderflow.infra;
 
+import java.util.List;
+
 import ru.csu.iit.master2026.oot.hw02orderflow.app.Notifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
@@ -10,6 +12,16 @@ public final class ConsoleNotifier implements Notifier {
 
     private static final Money SMS_FROM = Money.rubles(10_000);
 
+    private final List<ChannelRule> rules;
+
+    public ConsoleNotifier() {
+        this(List.of(new SmsForLargeOrders(SMS_FROM), new EmailRule()));
+    }
+
+    public ConsoleNotifier(List<ChannelRule> rules) {
+        this.rules = List.copyOf(rules);
+    }
+
     @Override
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
@@ -17,7 +29,7 @@ public final class ConsoleNotifier implements Notifier {
         if (order.delivery() instanceof ExpressDelivery) {
             text += " Экспресс-доставка: привезём завтра.";
         }
-        smsOrEmail(order, text);
+        deliver(order, text);
     }
 
     @Override
@@ -27,7 +39,7 @@ public final class ConsoleNotifier implements Notifier {
 
     @Override
     public void orderShipped(Order order) {
-        smsOrEmail(order, "Заказ " + order.id() + " передан в доставку, срок "
+        deliver(order, "Заказ " + order.id() + " передан в доставку, срок "
                 + order.delivery().days() + " дн.");
     }
 
@@ -36,12 +48,14 @@ public final class ConsoleNotifier implements Notifier {
         email(order, "Заказ " + order.id() + " отменён");
     }
 
-    private void smsOrEmail(Order order, String text) {
-        if (order.total().compareTo(SMS_FROM) > 0) {
-            System.out.println("[SMS " + order.customer().phone() + "] " + text);
-        } else {
-            email(order, text);
+    private void deliver(Order order, String text) {
+        for (ChannelRule rule : rules) {
+            if (rule.deliver(order, text)) {
+                return;
+            }
         }
+
+        throw new IllegalStateException("Нет подходящего канала уведомления");
     }
 
     private void email(Order order, String text) {
